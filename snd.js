@@ -13,7 +13,7 @@ const mar=(f,t,v=.22,d=.5)=>{tone(f,t,d,{v,r:1});tone(f*4,t,d*.25,{v:v*.28});ton
 const N=n=>440*Math.pow(2,(n-69)/12);
 const FX={
  tick:t=>{tone(980,t,.05,{v:.09,w:'triangle'})},pick:t=>{mar(N(79),t,.13,.18);mar(N(84),t+.05,.13,.22)},soft:t=>{tone(260,t,.12,{v:.16,to:190});nz(t,.08,{f:500,v:.08})},lift:t=>{tone(300,t,.1,{v:.14,to:520,w:'triangle'})},drop:t=>{tone(210,t,.13,{v:.26,to:95});nz(t,.06,{f:420,v:.12})},
- pop:t=>{tone(420,t,.09,{v:.2,to:980});},pluck:t=>{nz(t,.09,{f:2400,v:.16,to:900});tone(330,t+.05,.09,{v:.16,to:700})},tap:t=>{tone(190,t,.07,{v:.13,to:120})},hop:t=>{nz(t,.1,{f:3000,v:.08,to:5000})},flut:t=>{for(let i=0;i<5;i++)nz(t+i*.045,.04,{f:1800,v:.05})},
+ sew:t=>{nz(t,.022,{f:3200,v:.10});nz(t+.034,.018,{f:1500,v:.07});tone(150,t,.03,{v:.05,to:110})},pop:t=>{tone(420,t,.09,{v:.2,to:980});},pluck:t=>{nz(t,.09,{f:2400,v:.16,to:900});tone(330,t+.05,.09,{v:.16,to:700})},tap:t=>{tone(190,t,.07,{v:.13,to:120})},hop:t=>{nz(t,.1,{f:3000,v:.08,to:5000})},flut:t=>{for(let i=0;i<5;i++)nz(t+i*.045,.04,{f:1800,v:.05})},
  coin:t=>{mar(N(88),t,.13,.3);mar(N(93),t+.07,.15,.5)},cash:t=>{nz(t,.06,{f:3500,v:.12});mar(N(84),t+.07,.13,.3);mar(N(88),t+.14,.13,.3);mar(N(91),t+.21,.15,.55)},no:t=>{tone(210,t,.13,{v:.15,w:'triangle'});tone(180,t+.12,.18,{v:.15,w:'triangle'})},
  stamp:t=>{tone(150,t,.1,{v:.35,to:80});nz(t,.05,{f:900,v:.2});mar(N(86),t+.13,.13,.35)},get:t=>{[72,76,79,84].forEach((n,i)=>mar(N(n),t+i*.085,.2,.55));mar(N(88),t+.34,.18,.9)},
  fan:t=>{[67,72,76,79,84,88].forEach((n,i)=>mar(N(n),t+i*.09,.19,.7));[60,64,67,72].forEach(n=>tone(N(n),t+.55,1.5,{v:.06,w:'triangle',a:.05,r:1}));mar(N(91),t+.56,.2,1.3);mar(N(96),t+.68,.14,1.3)},

@@ -16,12 +16,12 @@ const Talk={r:null,skip:false,
         else if(Story.wants(id)){await Story.ep(t)}
         else{const fest=festival(),fk=fest&&fest+new Date(Clock.now()).getFullYear()+id;
           if(fest&&L.hi[fest]&&!S.flags[fk]){S.flags[fk]=1;await t.say(pick(L.hi[fest]),'y');await this.festGift(t,fest)}else await t.say(this.hello(L,r));
-          await this.menu(t,q)}}}
+          await Wear.present(t);await this.menu(t,q)}}}
     catch(e){if(e!=='bye')console.error(e)}
     this.end(r)},
   hello(L,r){const w=Farm.word(r.id);if(w)return w;const h=Clock.h,k=Sky.at()=='rain'&&Math.random()<.6?'rain':h>=5&&h<11?'morn':h<16.5&&h>=11?'day':h<20&&h>=16.5?'eve':'night';return pick(L.hi[k]||L.hi.day)},
   async festGift(t,f){const L={xmas:['gifts','macaron','xtree','honey','wheel','pinecake','noodle'],lunar:['redlamp','kumquat','plum','orange','tangyuan'],moon:['mooncake','pumpkin','skewer','orange'],lantern:['tangyuan','redlamp'],newyear:['wheel','boba','noodle']}[f];if(!L)return;const i=L[(Object.keys(RES).indexOf(t.id)+new Date().getFullYear())%L.length];
-    if(f=='lunar'){await t.say('來，紅包。小小的，心意大大的。','y');coin(pick([66,88,168,188]))}else await t.say({xmas:'這個給你。聖誕禮物。',moon:'這個給你，帶回家慢慢吃。',lantern:'這個給你。元宵快樂。',newyear:'新年的第一份禮物，給你。'}[f],'y');t.give(i);if(f=='xmas'&&t.id=='magpie'){await t.say('還有這個！你也要戴！全島就差你一個！','y');S.flags.hat=1;P.hat=1;Snd.fx('get')}},
+    if(f=='lunar'){await t.say('來，紅包。小小的，心意大大的。','y');coin(pick([66,88,168,188]))}else await t.say({xmas:'這個給你。聖誕禮物。',moon:'這個給你，帶回家慢慢吃。',lantern:'這個給你。元宵快樂。',newyear:'新年的第一份禮物，給你。'}[f],'y');t.give(i);if(f=='xmas'&&t.id=='magpie'){await t.say('還有這個！你也要戴！全島就差你一個！','y');S.flags.hat=1;Wear.give('hs','xmas','magpie','「全島都戴了！現在你也有了！明年也可以戴！夏天戴也沒有人會攔你！」');Wear.me()}},
   async menu(t,q){const id=t.id,L=LINES[id];const o=[],go=[];const add=(a,f)=>{o.push(a);go.push(f)};
     if(q&&!q.done&&!q.on&&id!='dog')add('有要幫忙的嗎？',()=>this.qoffer(t,q));if(q&&q.on&&!q.done)add('那件事還在找',()=>t.say(L.q.wait));
     if(id=='pangolin')add('我想捐東西',()=>this.donate(t));if(id=='bear'&&t.r.ghost)add('我要買早餐',async()=>{UI.dlg(null);UI.shop('food',false);await new Promise(y=>UI.pk=()=>y());Mode.set('talk')});if(id=='deer')add('我想買種子',async()=>{UI.dlg(null);UI.shop('seed',false);await new Promise(y=>UI.pk=()=>y());Mode.set('talk')});if(id=='buffalo')add('高麗菜怎麼賣？',()=>Market.deal(t));add('聊聊天',()=>this.chat(t));add('我想跟你說說話',()=>Heart.talk(t));if(!S.day.gift[id])add('送你一個東西',()=>this.gift(t));add('掰掰',async()=>{});
@@ -65,7 +65,7 @@ const MAILS=[{id:'port',when:()=>Link.ok&&S.flags.days>=2,from:'里長伯',t:'�
  {id:'mag2',when:()=>S.flags.days>=6,from:'藍姊',t:'急件！！！！',b:'沒有什麼急事！\n\n我只是想知道在信封上寫「急件」是什麼感覺！\n\n感覺很好！',gift:'macaron'},
  {id:'mom',when:()=>S.flags.days>=7,from:'家裡',t:'最近好嗎',b:'收到你寄的照片了。\n\n那隻熊看起來很會煮飯，我就放心了。\n\n有空回來。沒空，就好好吃飯。',gift:'noodle'},
  {id:'lit',when:()=>!!S.flags.lit,from:'全體里民',t:'感謝狀',b:'茲感謝 貴住戶\n\n讓大家在同一個晚上，把話都講完了。\n\n（本感謝狀由吉桑印製，成本三元，免費奉送。）',gift:'honey'}];
-const Mail={list:()=>MAILS.filter(m=>!(S.flags.mail||{})[m.id]&&m.when()),open(){const L=this.list();if(!L.length){UI.note('信箱是空的。裡面有一片葉子，好像是有人特地放的。');return}const m=L[0];S.flags.mail=S.flags.mail||{};S.flags.mail[m.id]=1;Snd.fx('paper');UI.letter(m.t,m.b.replace(/\{me\}/g,S.name),m.from,()=>{if(m.gift){Bag.add(m.gift);UI.toast(`信封裡還有${IT[m.gift].n}`,IT[m.gift].f);Snd.fx('get')}if(Mail.list().length)UI.toast('還有信','i_letter')});Save.soon()}};
+const Mail={list:()=>MAILS.filter(m=>!(S.flags.mail||{})[m.id]&&m.when()),open(){const L=this.list();if(!L.length){UI.note('信箱是空的。裡面有一片葉子，好像是有人特地放的。');return}const m=L[0];S.flags.mail=S.flags.mail||{};S.flags.mail[m.id]=1;Snd.fx('paper');UI.letter(m.t,m.b.replace(/\{me\}/g,S.name),m.from,()=>{if(m.gift){Bag.add(m.gift);UI.toast(`信封裡還有${IT[m.gift].n}`,IT[m.gift].f);Snd.fx('get')}for(const[k,id,who]of m.wear||[])Wear.give(k,id,who);if(Mail.list().length)UI.toast('還有信','i_letter')});Save.soon()}};
 /* ---------- 柑仔店和早餐攤 ---------- */
 const Shop={async open(){const r=Res.by.monkey;const self=r.asleep;Snd.fx('bell');if(!S.flags.met_monkey&&!self){r.x=House.shop.x+.9;r.y=House.shop.y+1;Talk.start(r);return}UI.shop('buy',self)},food(){UI.shop('food',Res.by.bear.asleep)},
   buy(id){const I=IT[id];if(S.money<I.buy){Snd.fx('no');UI.toast('錢不夠','i_coin');return false}if(I.k=='furn')S.store[id]=(S.store[id]||0)+1;else if(I.k=='wall'){if(S.home.walls.includes(I.tex)){UI.toast('這個已經有了');return false}S.home.walls.push(I.tex);S.home.wall=I.tex}else if(I.k=='floor'){if(S.home.floors.includes(I.tex)){UI.toast('這個已經有了');return false}S.home.floors.push(I.tex);S.home.floor=I.tex}else if(!Bag.add(id)){UI.toast('背包滿了');return false}coin(-I.buy);Snd.fx('cash');UI.toast(I.k=='furn'?`「${I.n}」放進收納櫃了`:I.k=='wall'||I.k=='floor'?`${I.n}已經換上了`:`買了${I.n}`,I.f||'i_coin');return true},

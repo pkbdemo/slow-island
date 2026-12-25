@@ -6,6 +6,8 @@ const BUYSAY={bear:['拿了{c}。明天早餐你就知道了。','剛好缺{c}�
  magpie:['我買了{c}！我還寫了收據給我自己！','{c}賣得好好喔！我已經跟大家說了！'],pangolin:['我、我有放錢。真的有。可以檢查。','{c}跟說明牌一樣，有寫清楚就很好。'],
  deer:['{c}很開心被選上。','我挑了最小的那一個。它一直在看我。'],monkey:['沒有人顧喔？膽子很大！……我有投啦，多投一塊！','{c}我買回去研究研究，看你怎麼種的！'],
  buffalo:['各位鄉親，{c}很甜。這是廣告，我自己要寫的。','買了{c}。走回家的路上想睡覺，坐在你的攤子旁邊睡了。'],spoonbill:['帶了{c}上船。海上沒有菜攤。','船要開了，來不及說謝謝。所以寫在這裡。'],dog:['晚上買的，怕吵到你，錢輕輕放的。','{c}很好。燈塔有一個小爐子，剛好可以煮。']};
+/* 新搬來的東西要有地方放：擋到的家具收進收納櫃，花和樹還給背包 */
+function clearSpot(s,x,y,w,d){const L=[];s.out=s.out.filter(q=>{const I=IT[q.id];if(!I||Math.abs(q.x-x)>(w+(I.w||1))/2||q.y<y-d||q.y>y+.8)return true;s.store[q.id]=(s.store[q.id]||0)+1;L.push(I.n);return false});s.garden=s.garden.filter(q=>{if(Math.abs(q.x-x)>w/2+.4||q.y<y-d||q.y>y+.7)return true;const i=q.k=='t'?(TREES[q.t]||{}).fruit:'s:'+q.id;if(i&&IT[i]){const b=s.bag.find(b=>b.id==i&&b.n<30);if(b)b.n++;else s.bag.push({id:i,n:1});L.push(IT[i].n)}return false});if(L.length)setTimeout(()=>UI.toast(`擋到路的「${L.slice(0,2).join('」「')}」${L.length>2?'等 '+L.length+' 樣':''}先幫你收起來了`,'n_shelf',4600),4200);return L.length}
 const Stall={t:0,
   get s(){return S.stall||(S.stall={ok:0,g:[],m:0,t:Date.now()+Farm.sk,l:[],n:0})},
   can:id=>IT[id]&&(IT[id].k=='veg'||IT[id].k=='fruit'),
@@ -16,7 +18,7 @@ const Stall={t:0,
   who(id,live){const L=Object.keys(RES).filter(i=>S.flags['met_'+i]&&Res.here({id:i})&&(!live||(r=>!r.hidden&&!r.nap&&!r.hold&&!r.inside&&!r.ghost&&!r.asleep&&Talk.r!==r&&hyp(r.x-STX,r.y-STY)<30)(Res.by[i])));if(!L.length)return live?null:'monkey';const F=L.filter(i=>RES[i].like.includes(id));return F.length&&Math.random()<.45?pick(F):pick(L)},
   sell(r,q){const s=this.s,I=IT[q.id];q.n--;if(q.n<=0)s.g.splice(s.g.indexOf(q),1);s.m+=this.price(q.id);s.n++;const l=s.l.find(e=>e[0]==r&&e[1]==q.id&&!e[4]);if(l)l[2]++;else{s.l.unshift([r,q.id,1,Math.random()*2|0,0]);if(s.l.length>5)s.l.length=5}Save.soon();return I},
   step(dt){this.t-=dt;if(this.t>0||!S||S.flags.intro!=2||Party.away)return;this.t=2.5;const f=S.farm,s=this.s,now=Farm.now();if(!f||!f.ok)return;
-    if(!s.ok){if(f.tot>=12&&Mode.is('walk')&&!GL.V.ind&&$('fcard').hidden){s.ok=1;s.t=now;this.build();Snd.fx('get');Fx.puff(STX,STY,14,[.9,.82,.66]);Farm.card('monkey','田邊多了一個菜攤','「這攤子我倉庫放很久了，借你啦！不用顧，菜擺上去，大家會自己投錢。賣不掉的，再拿來賣我！」',['v_jar'],8);Save.soon()}return}
+    if(!s.ok){if(f.tot>=12&&Mode.is('walk')&&!GL.V.ind&&$('fcard').hidden){s.ok=1;s.t=now;if(clearSpot(S,STX,STY,2.8,1.2)){resetOut();for(const q of S.out)outAdd(q);Garden.build()}this.build();Snd.fx('get');Fx.puff(STX,STY,14,[.9,.82,.66]);Farm.card('monkey','田邊多了一個菜攤','「這攤子我倉庫放很久了，借你啦！不用顧，菜擺上去，大家會自己投錢。賣不掉的，再拿來賣我！」',['v_jar'],8);Save.soon()}return}
     if(!s.g.length){s.t=now;return}if(this.go)return;const due=Math.floor((now-s.t)/this.every());if(due<1)return;
     const near=!GL.V.ind&&hyp(P.x-STX,P.y-STY)<15&&!document.hidden&&(Mode.is('walk')||Mode.is('farm')||Mode.is('sit'));
     if(near&&due<3){const q=pick(s.g),r=this.who(q.id,1);if(r){this.come(Res.by[r],q);return}}

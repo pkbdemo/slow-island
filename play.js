@@ -105,7 +105,7 @@ const Rod={st:0,fish:null,
 const Net={t:0,swing(b){P.stop();P.lookAt(b);Mode.set('net');this.t=.42;this.b=b;this.hit=false;Snd.fx('swish')},step(dt){if(this.t<=0)return;const was=this.t;this.t-=dt;if(was>.2&&this.t<=.2){const b=this.b,d=hyp(b.x-P.x,b.y-P.y);if(Bugs.a.includes(b)&&!b.fly&&d<2.25){this.hit=true;Bugs.a.splice(Bugs.a.indexOf(b),1);Snd.fx('catch');setTimeout(()=>Get.show(b.id),260)}else if(!b.fly&&Bugs.a.includes(b)){b.warn=1}}if(this.t<=0&&!this.hit){Mode.set('walk');UI.toast('揮空了','i_net');P.emote('sweat',1.2)}},
   draw(){if(this.t<=0)return;const k=1-this.t/.42,fl=P.dir=='s'?(P.flip?1:-1):(this.b.x>=P.x?1:-1);GL.part({f:fr('i_net'),x:P.x+fl*.3,y:P.y+.05,z:.75,h:1.7,ax:.96,ay:.03,flip:fl>0,rot:fl*(lerp(.9,-1.35,smooth(.12,.72,k)))})}};
 /* ---------- 得到東西：舉起來給大家看 ---------- */
-const Get={show(id,o={}){const I=IT[id],k=I.k;Mode.set('get');P.stop();P.dir='f';P.pose=FR[P.id+'_y']?'y':null;P.held=I.f;P.heldH=k=='fish'?({1:.62,2:.8,3:1,4:1.25,5:1.5}[I.s||2]):.8;P.jump(.6);Cam.zoom=1.4;Snd.fx(I.rare?'fan':'get');Fx.spark(P.x,P.y,2.6,10);
+const Get={show(id,o={}){const I=IT[id],k=I.k;Mode.set('get');P.stop();P.dir='f';P.pose='y';P.held=I.f;P.heldH=k=='fish'?({1:.62,2:.8,3:1,4:1.25,5:1.5}[I.s||2]):.8;P.jump(.6);Cam.zoom=1.4;Snd.fx(I.rare?'fan':'get');Fx.spark(P.x,P.y,2.6,10);
     const isNew=!S.dex[id];if(k=='fish'||k=='bug'||k=='shell'||k=='old'){const d=S.dex[id]=S.dex[id]||{n:0,t:Date.now()};d.n++}
     if(k=='fish')S.tot.fish++,Tasks.hit('fish');if(k=='bug')S.tot.bug++,Tasks.hit('bug');if(k=='old')Tasks.hit('dig');
     UI.caught(id,isNew,()=>{P.held=null;P.pose=null;Cam.zoom=1;if(I.safe){Fx.splash(P.x+.6,P.y+.5,4,.4);S.flags.salmon=1}else if(!o.noBag){if(!Bag.add(id)){Drops.add(id,P.x+.6,P.y+.2,{keep:1});UI.toast('背包滿了，先放在地上','i_bag')}}Mode.set('walk');UI.hud();Save.soon();o.then&&o.then()})}};
@@ -151,7 +151,7 @@ function wish(o){if(S.money<10){UI.toast('身上沒有零錢','i_coin');return}c
 function banyan(){const F={xmas:'大榕樹掛滿了燈泡，最上面那顆星星歪歪的。據說是阿鱗挖洞挖到樹頂，順手放上去的。',newyear:'大榕樹下有人用粉筆寫了「去年辛苦了」。',lunar:'大榕樹綁上了紅布條。風一吹，像在跟大家拱手拜年。',lantern:'樹枝上掛著一盞盞燈籠，每一盞後面都有一個謎語。',moon:'樹下留了一地的柚子皮。',_:'氣根垂下來，像一個很老很老的簾子。大家說，它比這座島還老。'};UI.note(F[festival()]||F._)}
 /* ---------- 家具：室內外共用 ---------- */
 function outAdd(q){const I=IT[q.id],o=put({k:'furn',id:q.id,f:I.f,x:q.x,y:q.y,H:I.h,bw:I.w*.86,bd:I.d*.7,sh:1,flip:q.flip,sit:I.sit,q});return o}
-function useFurn(o){const I=IT[o.id];o.shk=.25;Snd.fx('soft');if(I.on&&Furn[I.on]){Furn[I.on](o,I);return}if(I.sit){sit(o);return}UI.note(I.say)}
+function useFurn(o){const I=IT[o.id];o.shk=.25;Snd.fx('soft');if(I.look){UI.menu('look');return}if(I.on&&Furn[I.on]){Furn[I.on](o,I);return}if(I.sit){sit(o);return}UI.note(I.say)}
 const Furn={tv(o,I){o.q.off=!o.q.off;Snd.fx('tick');UI.note(o.q.off?'關掉了。安靜得剛剛好。':I.say)},record(o,I){Snd.next();UI.note(I.say)},piano(o,I){Snd.riff('piano');UI.note(I.say)},guitar(o,I){Snd.riff('guitar');UI.note(I.say)},
   gacha(o){if(S.money<100){UI.note('投幣孔寫著「一次 100 貝幣」。身上不夠。');return}UI.ask('投 100 貝幣，轉一次？',['轉！','下次吧'],c=>{if(c)return;coin(-100);Snd.fx('gacha');setTimeout(()=>{const L=Object.keys(SHELLS).concat(Object.keys(FOOD),Object.keys(FRUIT),['ammo','shard']),g=Math.random()<.08?pick(Object.keys(FURN).filter(i=>!FURN[i].fest)):pick(L);if(IT[g].k=='furn')S.store[g]=(S.store[g]||0)+1;else Bag.add(g);UI.toast(IT[g].k=='furn'?`大獎！「${IT[g].n}」送到收納櫃了`:`扭到了${IT[g].n}`,IT[g].f,3000);Snd.fx(IT[g].k=='furn'?'fan':'get')},900)})}};
 /* ---------- 存檔 ---------- */

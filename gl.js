@@ -98,22 +98,30 @@ const SV=`layout(location=0)in vec2 q;layout(location=1)in vec4 i0;layout(locati
 ${ROLL}uniform float uT;out vec3 vU;out vec4 vC;out vec4 vE;out float vF;
 // i0 x,y,z,mode  i1 w,h,ax,ay  i2 uv  i3 layer,sway,phase,rot  i4 sx,sy,walk,legs  i5 tint,alpha  i6 flash,hue,lit,skew
 vec2 shape(out vec2 s){vec2 t=q;s=vec2((t.x-i1.z)*i1.x,(t.y-i1.w)*i1.y);
- if(i4.z!=0.){float g=i4.w,side=t.x<.5?-1.:1.,l=1.-smoothstep(0.,g,t.y);float w=sin(i4.z);
-  if(i4.z>0.)s.y+=l*max(0.,side*w)*i1.y*.075;else{float w2=sin(i4.z);s.x+=l*(t.x-.5)*w2*.0;}}
+ if(i4.z!=0.){float g=fract(i4.w),am=i4.w<1.?.075:floor(i4.w)*.01,side=t.x<.5?-1.:1.,l=1.-smoothstep(0.,g,t.y);float w=sin(i4.z);
+  if(i4.z>0.)s.y+=l*max(0.,side*w)*i1.y*am;else{float w2=sin(i4.z);s.x+=l*(t.x-.5)*w2*.0;}}
  s*=i4.xy;float h=max(s.y,0.);s.x+=i6.w*h;
  float w=sin(uT*1.35+i3.z)+.45*sin(uT*2.9+i3.z*1.7);s.x+=w*i3.y*h*h/max(i1.y,.1);
  float c=cos(i3.w),n=sin(i3.w);s=vec2(s.x*c-s.y*n,s.x*n+s.y*c);return t;}
 `;
-const sprP=prog(SV+`uniform vec2 uSnap;void main(){vec2 s;vec2 t=shape(s);
+const sprP=prog(SV+`uniform vec2 uSnap;out vec2 vL;void main(){vec2 s;vec2 t=shape(s);vL=vec2((q.x-i1.z)*i1.x*(i2.x>i2.z?-1.:1.),(q.y-i1.w)*i1.y);
  if(i0.w==1.){vec3 p=roll(i0.xy+vec2(s.x,-s.y),i0.z);gl_Position=clip(p);vF=0.;}
  else if(i0.w==2.){gl_Position=vec4((i0.xy+s*vec2(1.,1.))*uSnap,0.,1.);vF=0.;}
  else{vec3 p=roll(i0.xy,0.);p.xy+=(s+vec2(0.,i0.z))*p.z;gl_Position=clip(p);vF=smoothstep(.985,.72,p.z);}
  vU=vec3(mix(i2.x,i2.z,t.x),mix(i2.w,i2.y,t.y),i3.x);vC=i5;vE=i6;}`,
-`in vec3 vU;in vec4 vC;in vec4 vE;in float vF;out vec4 o;uniform sampler2DArray uSpr;uniform sampler2D uLight;uniform vec3 uAmb,uHaze;uniform vec2 uInv;uniform float uHz;
-vec3 hue(vec3 c,float h){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn;if(d<.02)return c;float H=mx==c.r?mod((c.g-c.b)/d,6.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;float k=smoothstep(2.35,2.65,H)*(1.-smoothstep(3.55,3.85,H))*smoothstep(.12,.3,d/max(mx,.001));if(k<=0.)return c;
- float S=d/mx,Vv=mx;if(h>90.){float w=h-90.;S*=w;h=0.;}float h2=mod(H+h,6.);vec3 r=clamp(abs(mod(h2+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return mix(c,Vv*mix(vec3(1.),r,S),k);}
+`in vec3 vU;in vec4 vC;in vec4 vE;in float vF;in vec2 vL;out vec4 o;uniform sampler2DArray uSpr;uniform sampler2D uLight;uniform vec3 uAmb,uHaze;uniform vec2 uInv;uniform float uHz;
+// 布的顏色寫成一個數字：色相 0–6、濃淡 ×8、深淺 ×64、花色 ×512（wear.js 的 dye() 是同一套，給衣櫥的小圖用）
+const float SM[8]=float[8](1.,.12,.35,.6,.8,1.2,1.4,.05),VM[8]=float[8](1.,.35,.5,.65,.8,1.12,1.22,.42);
+float pat(float n,vec2 p){float a=max(fwidth(p.x),fwidth(p.y))*.7;
+ if(n<1.5)return smoothstep(.045-a,.045+a,abs(fract(p.y/.15)-.5)*.15);
+ if(n<2.5){vec2 q=p/.17;q.x+=.5*mod(floor(q.y),2.);return 1.-smoothstep(.034-a,.034+a,length(fract(q)-.5)*.17);}
+ if(n<3.5){vec2 t=abs(fract(p/.2)-.5)*.2;return .42*(smoothstep(.05-a,.05+a,t.x)+smoothstep(.05-a,.05+a,t.y));}
+ if(n<4.5){vec2 q=p/.25;q.x+=.5*mod(floor(q.y),2.);vec2 c=(fract(q)-.5)*.25;float r=length(c),e=.066*(.74+.26*cos(5.*atan(c.x,c.y)));return r<.019?2.:1.-smoothstep(e-a,e+a,r);}
+ vec2 c=(fract(p/.24)-.5)*.24,k=abs(c);float d=min(length(vec2(k.x-.047,c.y)),length(vec2(c.x,k.y-.047)))-.041;vec2 g=.12-k;float m=max(1.-smoothstep(-a,a,d),1.-smoothstep(.034-a,.034+a,g.x+g.y));return m*smoothstep(.012-a,.012+a,length(c));}
+vec3 hue(vec3 c,float h,vec2 p){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn;if(d<.02)return c;float H=mx==c.r?mod((c.g-c.b)/d,6.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;float k=smoothstep(2.35,2.65,H)*(1.-smoothstep(3.55,3.85,H))*smoothstep(.12,.3,d/max(mx,.001));if(k<=0.)return c;
+ float S=d/mx,Vv=mx;float pt=floor(h/512.);h-=pt*512.;float vi=floor(h/64.);h-=vi*64.;float si=floor(h/8.);h-=si*8.;S=min(1.,S*SM[int(si)]);Vv=min(1.,Vv*VM[int(vi)]);float h2=mod(H+h,6.);vec3 r=clamp(abs(mod(h2+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);vec3 o=Vv*mix(vec3(1.),r,S);if(pt>0.){float m=pat(pt,p),sh=clamp(mx/.8,0.,1.2);o=m>1.5?vec3(.99,.80,.34)*sh:mix(o,vec3(1.,.97,.90)*min(1.,sh*.98),m);}return mix(c,o,k);}
 void main(){vec4 c=texture(uSpr,vU,-.35);if(c.a<.004)discard;
- if(vE.y!=0.)c.rgb=hue(c.rgb/max(c.a,.01),vE.y)*c.a;
+ if(vE.y!=0.)c.rgb=hue(c.rgb/max(c.a,.01),vE.y,vL)*c.a;
  vec3 L=mix(uAmb+texture(uLight,gl_FragCoord.xy*uInv).rgb,vec3(1.),vE.z);c.rgb*=vC.rgb*min(L,vec3(1.35));
  c.rgb=mix(c.rgb,vec3(1.)*c.a,vE.x);c.rgb=mix(c.rgb,uHaze*c.a,vF*uHz);o=c*vC.a;}`);
 const shaP=prog(SV+`uniform vec2 uSun;void main(){vec2 s;vec2 t=shape(s);vec2 g=i0.xy+vec2(s.x,0.)+uSun*(max(s.y,0.)+i0.z)+vec2(0.,-min(s.y,0.)*.3);vec3 p=roll(g,0.);gl_Position=clip(p);vF=0.;vC=i5;vE=i6;vU=vec3(mix(i2.x,i2.z,t.x),mix(i2.w,i2.y,t.y),i3.x);}`,
