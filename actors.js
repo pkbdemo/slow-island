@@ -1,7 +1,8 @@
 'use strict';
 /* 會動的角色：玩家和居民共用。 */
 const FR={};                                         // 圖集
-function readAtlas(){for(const n in ATLAS.f){const[l,x,y,w,h,H,ax,ay]=ATLAS.f[n],p=2048;FR[n]={l,u0:x/p,v0:y/p,u1:(x+w)/p,v1:(y+h)/p,w,h,H,ax,ay:ay||0,n}}}
+/* 後來加的圖放在前面幾張大圖下面的空位：檔案是分開的（pg），送進顯示卡之後在同一層（l）、往下移 g[4] */
+function readAtlas(){for(const n in ATLAS.f){const[pg,x,y_,w,h,H,ax,ay]=ATLAS.f[n],g=ATLAS.pages[pg],l=g[3]==null?pg:g[3],y=y_+(g[4]||0),p=2048;FR[n]={l,pg,u0:x/p,v0:y/p,u1:(x+w)/p,v1:(y+h)/p,w,h,H,ax,ay:ay||0,n}}}
 const fr=n=>FR[n]||FR.disc;
 /* 主角是拼起來的：一顆頭、一件衣服、一頂帽子。全身高 2.15 */
 const WEAR0={g1:'dress',b1:'tee',g2:'hood',b2:'knit'},KID={H:2.15};
