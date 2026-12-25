@@ -1,5 +1,5 @@
-@font-face{font-family:Isle;src:url(isle.woff2?v=1.4.0) format("woff2");font-display:block}
-@font-face{font-family:IsleT;src:url(islet.woff2?v=1.4.0) format("woff2");font-display:block}
+@font-face{font-family:Isle;src:url(isle.woff2?v=1.4.1) format("woff2");font-display:block}
+@font-face{font-family:IsleT;src:url(islet.woff2?v=1.4.1) format("woff2");font-display:block}
 :root{--paper:#fff8e8;--paper2:#f5e7c8;--line:#4a3526;--ink:#4a3526;--ink2:#8b6d54;--teal:#2c9c95;--mango:#f4b73b;--coral:#e6705f;--leaf:#7aa748;--sky:#7cc0ea;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--wob:26px 22px 28px 20px/22px 28px 20px 26px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}

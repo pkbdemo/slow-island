@@ -1,5 +1,6 @@
 'use strict';
 /* 開機、操作、主迴圈、封面和開場。 */
+const LAY=[];                                             // 哪幾張大圖已經送進顯示卡
 const LD={n:0,all:1,hit(){this.n++;const g=$('go');if(g&&g.disabled)g.style.setProperty('--p',Math.min(100,Math.round(this.n/this.all*100))+'%')}};
 const imgOf=s=>new Promise((y,n)=>{const i=new Image();i.onload=()=>{LD.hit();y(i)};i.onerror=()=>n(new Error(s));i.src=s+VQ});
 const TILES=['grass','sand','path','stone','soil','plank','terrazzo','tile','tatami','wallcream','wallwood','wallflower','wallblue'];
@@ -97,7 +98,7 @@ async function intro(){Mode.set('cut');P.x=36;P.y=59.6;P.dir='f';Cam.lock={x:36,
 /* ---------- 開機 ---------- */
 /* 把圖送進顯示卡。手機切到別的 App 再回來，顯示卡可能已經被清空，那時會重跑一次 */
 async function loadArt(){
-  const spr=(async()=>{const P_=ATLAS.pages;GL.texArr('spr',2048,P_.length);const need=P_.map((p,i)=>i).filter(i=>P_[i][1]!='f'&&P_[i][1]!='i');LD.all=need.length+TILES.length+2;const put_=async i=>GL.layer('spr',i,await imgOf('art/'+P_[i][0]),true);await Promise.all(need.map(put_));GL.mips('spr');Promise.all(P_.map((p,i)=>i).filter(i=>!need.includes(i)).map(put_)).then(()=>GL.mips('spr'))})();
+  const spr=(async()=>{const P_=ATLAS.pages;GL.texArr('spr',2048,P_.length);const mine=Wear.pages(S||Save.load()),need=P_.map((p,i)=>i).filter(i=>P_[i][1]!='f'&&P_[i][1]!='i'||mine.includes(i)),rest=P_.map((p,i)=>i).filter(i=>!need.includes(i));LAY.length=0;LD.all=need.length+TILES.length+2;const put_=async i=>GL.layer('spr',i,await imgOf('art/'+P_[i][0]),true);await Promise.all(need.map(put_));GL.mips('spr');for(const i of need)LAY[i]=1;Promise.all(rest.map(put_)).then(()=>{GL.mips('spr');for(const i of rest)LAY[i]=1})})();
   GL.texArr('tile',512,16,true);const wh=document.createElement('canvas');wh.width=wh.height=512;const wx=wh.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,512,512);GL.layer('tile',13,wh);const tl=TILES.map((t,i)=>imgOf('art/x_'+t+'.webp').catch(()=>wh).then(b=>GL.layer('tile',i,b)));
   const[mp,nz]=await Promise.all([imgOf('art/map.webp'),imgOf('art/noise.webp'),spr,Promise.all(tl.slice(0,6)),document.fonts.load('20px Isle','慢島').catch(()=>0),document.fonts.load('20px IsleT','慢島').catch(()=>0)]);GL.mips('tile');Promise.all(tl).then(()=>GL.mips('tile'));
   Map2.load(mp);GL.tex2('noise',0,0,nz,{repeat:1,mip:1})}

@@ -23,7 +23,7 @@ const Tailor={a:null,o:null,
         if(c==2){await this.hint();continue}
         await say(pick(TLINE.bye));break}}catch(e){if(e!=='bye')console.error(e)}this.done()},
   /* 還沒拿到的，挑一件說 */
-  async hint(){const L=Object.keys(WEAR).filter(i=>!Wear.own(i)&&Wear.ready('cl',i)&&WEAR[i].by&&!/阿繡/.test(WEAR[i].by)),H=Object.keys(HATS).filter(i=>!S.hs[i]&&!/阿繡/.test(HATS[i].by));if(!L.length&&!H.length){await this.say('你的衣櫥比我的車還滿了。……我是稱讚。','y');return}const i=L.length?pick(L):null,j=H.length?pick(H):null;if(i)await this.say(`我看過一件「${WEAR[i].n}」。${/變成/.test(WEAR[i].by)?WEAR[i].by.replace('跟','聽說')+'，就會送你。':WEAR[i].by+'，就會有人想起你。'}`);if(j)await this.say(`還有「${HATS[j].n}」：${HATS[j].by}。`);await this.say('衣服跟人一樣，要在路上才遇得到。','y')},
+  async hint(){const L=Object.keys(WEAR).filter(i=>!Wear.own(i)&&Wear.ready('cl',i)&&WEAR[i].by&&!/阿繡/.test(WEAR[i].by)),H=Object.keys(HATS).filter(i=>!S.hs[i]&&!/阿繡/.test(HATS[i].by));if(!L.length&&!H.length){await this.say('你的衣櫥比我的車還滿了。……我是稱讚。','y');return}const i=L.length?pick(L):null,j=H.length?pick(H):null;if(i)await this.say(`我看過一件「${WEAR[i].n}」。${/變成/.test(WEAR[i].by)?`聽說${WEAR[i].by}，就會收到。`:WEAR[i].by+'，就會有人想起你。'}`);if(j)await this.say(`還有「${HATS[j].n}」：${HATS[j].by}。`);await this.say('衣服跟人一樣，要在路上才遇得到。','y')},
   can:need=>Object.entries(need).every(([k,n])=>Bag.n(k)>=n),
   needs(need){const r=el('small','needs');for(const k in need){const q=el('i',Bag.n(k)>=need[k]?'y':'');q.append(ic(IT[k].f,22),document.createTextNode(`${Math.min(Bag.n(k),need[k])}/${need[k]}`));r.append(q)}return r},
   sew(fn){let i=0;const t=setInterval(()=>{Snd.fx('sew');if(++i>=9){clearInterval(t);fn()}},72)},
