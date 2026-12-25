@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-v="1.0.0">
+<head>
+<meta charset="utf-8">
+<title>慢慢島</title>
+<meta name="description" content="打開網頁就能玩的小島生活遊戲。釣魚、捕蟲、種花、布置家裡，跟台灣黑熊、石虎、藍鵲、穿山甲當鄰居。">
+<link rel="canonical" href="https://pkbdemo.github.io/slow-island/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="慢慢島">
+<meta property="og:title" content="慢慢島">
+<meta property="og:description" content="不急，慢慢來。打開網頁就能玩的小島生活遊戲。釣魚、捕蟲、種花、布置家裡，跟台灣黑熊、石虎、藍鵲、穿山甲當鄰居。">
+<meta property="og:url" content="https://pkbdemo.github.io/slow-island/">
+<meta property="og:image" content="https://pkbdemo.github.io/slow-island/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="慢慢島">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#7cc0ea">
+<link rel="stylesheet" href="ui.css?v=1.0.0">
+</head>
+<body data-m="title">
+<canvas id="gl" aria-label="慢慢島的畫面"></canvas>
+<div id="joy" hidden><i></i></div>
+<div id="hud">
+  <div id="tl"><button id="clock" aria-label="看時間和天氣"><b id="ck">6:52</b><span id="cd">12/25 五</span><span id="cw">晴</span></button><div id="purse"><i class="ic" data-i="i_coin" data-s="24"></i><b id="mon">0</b></div><div id="tasks"></div></div>
+  <div id="tr"><button data-go="bag"><i class="ic" data-i="i_bag" data-s="38"></i><span>背包</span></button><button data-go="dex"><i class="ic" data-i="i_book" data-s="38"></i><span>圖鑑</span></button><button data-go="folk"><i class="ic" data-i="i_heart" data-s="34"></i><span>居民</span></button><button data-go="deco"><i class="ic" data-i="n_shelf" data-s="38"></i><span>布置</span></button><button data-go="menu"><i class="ic" data-i="i_leaf" data-s="36"></i><span>選單</span></button></div>
+  <div id="where"></div>
+  <button id="act" hidden><i></i><span></span></button>
+  <div id="tip"></div>
+  <div id="wave" hidden><button data-e="heart"><i class="ic" data-i="i_heart" data-s="30"></i></button><button data-e="note"><i class="ic" data-i="e_note" data-s="30"></i></button><button data-e="spark"><i class="ic" data-i="e_spark" data-s="30"></i></button><button data-e="q"><i class="ic" data-i="e_q" data-s="30"></i></button></div>
+</div>
+<div id="tags" aria-hidden="true"></div>
+<div id="dlg" hidden><div id="opts"></div><div id="bw"><img id="face" alt=""><div id="bub"><b id="who"></b><p id="tx"></p><i id="nx"></i></div></div></div>
+<div id="catch" hidden><div id="card"><i id="cic"></i><p id="ccry"></p><div id="cinfo"></div><b id="cnew">圖鑑新紀錄</b></div></div>
+<div id="note" hidden><p></p></div>
+<div id="letter" hidden><article><h2></h2><pre></pre><footer></footer></article></div>
+<div id="sheet" hidden><section><header><h2></h2><nav></nav><button id="shx" aria-label="關閉">×</button></header><div id="shb"></div></section></div>
+<div id="deco" hidden><div id="dsel"><button data-d="flip">翻面</button><button data-d="store">收起來</button></div><div id="dtabs"></div><div id="dlist"></div><button id="dok">完成</button></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="title"><div id="logo"><span>慢</span><span>慢</span><span>島</span></div><p id="sub">不急，慢慢來。</p><div id="tbtn"><button id="go" disabled>小島正在醒來…</button><button id="again" hidden>重新開始</button><button id="movein" hidden>我有搬家碼</button></div><p id="tnote">有聲音比較好玩</p></div>
+<div id="shot" hidden><div id="vf"><i></i><i></i><i></i><i></i></div><div id="pbar"><div class="pr"><button data-p="y" aria-label="歡呼"><i class="ic" data-i="g1_y" data-s="38"></i></button><button data-p="heart" aria-label="愛心"><i class="ic" data-i="i_heart" data-s="30"></i></button><button data-p="note" aria-label="哼歌"><i class="ic" data-i="e_note" data-s="30"></i></button><button data-p="spark" aria-label="閃亮"><i class="ic" data-i="e_spark" data-s="30"></i></button><button data-p="bang" aria-label="嚇一跳"><i class="ic" data-i="e_bang" data-s="30"></i></button><button data-p="turn">轉身</button></div><div class="pr"><button data-p="out">拉遠</button><button data-p="take" id="ptake" aria-label="拍照"><i class="ic" data-i="i_cam" data-s="54"></i></button><button data-p="in">拉近</button></div></div><button data-p="x" id="px" aria-label="不拍了">×</button></div>
+<div id="flash"></div>
+<div id="pic" hidden><div><img id="picim" alt="剛剛拍的照片"><p id="pictx"></p><div class="row"><button class="btn m" id="picsave">存起來</button><button class="btn" id="picagain">再拍一張</button><button class="btn o" id="picok">好了</button></div></div></div>
+<div id="make" hidden></div>
+<div id="wipe"></div>
+<script src="atlas.js?v=1.0.0"></script>
+<script src="faces.js?v=1.0.0"></script>
+<script src="gl.js?v=1.0.0"></script>
+<script src="world.js?v=1.0.0"></script>
+<script src="data.js?v=1.0.0"></script>
+<script src="snd.js?v=1.0.0"></script>
+<script src="actors.js?v=1.0.0"></script>
+<script src="play.js?v=1.0.0"></script>
+<script src="rooms.js?v=1.0.0"></script>
+<script src="folk.js?v=1.0.0"></script>
+<script src="garden.js?v=1.0.0"></script>
+<script src="make.js?v=1.0.0"></script>
+<script src="talk1.js?v=1.0.0"></script>
+<script src="talk2.js?v=1.0.0"></script>
+<script src="talk3.js?v=1.0.0"></script>
+<script src="talk4.js?v=1.0.0"></script>
+<script src="talk.js?v=1.0.0"></script>
+<script src="ui.js?v=1.0.0"></script>
+<script src="photo.js?v=1.0.0"></script>
+<script src="move.js?v=1.0.0"></script>
+<script src="visit.js?v=1.0.0"></script>
+<script src="main.js?v=1.0.0"></script>
+</body>
+</html>
