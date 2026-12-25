@@ -118,7 +118,7 @@ float pat(float n,vec2 p){float a=max(fwidth(p.x),fwidth(p.y))*.7;
  if(n<3.5){vec2 t=abs(fract(p/.2)-.5)*.2;return .42*(smoothstep(.05-a,.05+a,t.x)+smoothstep(.05-a,.05+a,t.y));}
  if(n<4.5){vec2 q=p/.25;q.x+=.5*mod(floor(q.y),2.);vec2 c=(fract(q)-.5)*.25;float r=length(c),e=.066*(.74+.26*cos(5.*atan(c.x,c.y)));return r<.019?2.:1.-smoothstep(e-a,e+a,r);}
  vec2 c=(fract(p/.24)-.5)*.24,k=abs(c);float d=min(length(vec2(k.x-.047,c.y)),length(vec2(c.x,k.y-.047)))-.041;vec2 g=.12-k;float m=max(1.-smoothstep(-a,a,d),1.-smoothstep(.034-a,.034+a,g.x+g.y));return m*smoothstep(.012-a,.012+a,length(c));}
-vec3 hue(vec3 c,float h,vec2 p){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn;if(d<.02)return c;float H=mx==c.r?mod((c.g-c.b)/d,6.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;float k=smoothstep(2.35,2.65,H)*(1.-smoothstep(3.55,3.85,H))*smoothstep(.12,.3,d/max(mx,.001));if(k<=0.)return c;
+vec3 hue(vec3 c,float h,vec2 p){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn;if(d<.02)return c;float H=mx==c.r?mod((c.g-c.b)/d,6.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;float k=smoothstep(2.35,2.65,H)*(1.-smoothstep(3.55,3.85,H))*smoothstep(.05,.15,d/max(mx,.001));if(k<=0.)return c;
  float S=d/mx,Vv=mx;float pt=floor(h/512.);h-=pt*512.;float vi=floor(h/64.);h-=vi*64.;float si=floor(h/8.);h-=si*8.;S=min(1.,S*SM[int(si)]);Vv=min(1.,Vv*VM[int(vi)]);float h2=mod(H+h,6.);vec3 r=clamp(abs(mod(h2+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);vec3 o=Vv*mix(vec3(1.),r,S);if(pt>0.){float m=pat(pt,p),sh=clamp(mx/.8,0.,1.2);o=m>1.5?vec3(.99,.80,.34)*sh:mix(o,vec3(1.,.97,.90)*min(1.,sh*.98),m);}return mix(c,o,k);}
 void main(){vec4 c=texture(uSpr,vU,-.35);if(c.a<.004)discard;
  if(vE.y!=0.)c.rgb=hue(c.rgb/max(c.a,.01),vE.y,vL)*c.a;
