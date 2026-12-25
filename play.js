@@ -31,7 +31,7 @@ const Drops={a:[],add(id,x,y,o={}){const d=Object.assign({id,x,y,z:o.z||0,vz:0,v
   draw(){for(const d of this.a){if(d.hide)continue;const b=d.shine&&d.t%3<.12;GL.item({f:fr(IT[d.id].f),x:d.x,y:d.y,z:d.z+(onDeck(d.x,d.y)?.17:0),h:d.h,sh:1,flash:b?.6:0,sway:d.id=='weed'?.1:0,ax:.5});GL.blob(d.x,d.y,.26,.13,.6);if(d.shine&&Math.random()<.008)Fx.add({f:'e_spark',x:d.x+rand(-.2,.2),y:d.y+.05,z:rand(.2,.6),h:.22,life:.7,lit:1,fin:.3})}},
   del(d){const i=this.a.indexOf(d);if(i>=0)this.a.splice(i,1)}};
 /* ---------- 每天早上五點換新 ---------- */
-const Day={roll(){const k=Clock.key();if(S.day.key==k)return false;const first=!S.day.key,last=S.day.key;if(!first)Garden.grow(Math.max(1,Math.round((new Date(k)-new Date(last))/864e5)),last);const r=rngOf(hash(k+S.born)),d=S.day={key:k,shells:[],digs:[],weeds:[],picked:{},talk:{},gift:{},shop:[],tasks:[],q:{},sold:0,bottle:null,wood:[]};
+const Day={roll(){const k=Clock.key();if(S.day.key==k||Party.away)return false;const first=!S.day.key,last=S.day.key;if(!first)Garden.grow(Math.max(1,Math.round((new Date(k)-new Date(last))/864e5)),last);const r=rngOf(hash(k+S.born)),d=S.day={key:k,shells:[],digs:[],weeds:[],picked:{},talk:{},gift:{},shop:[],tasks:[],q:{},sold:0,bottle:null,wood:[]};
     const spot=(ok,n,min=1.2)=>{const L=[];for(let i=0;i<900&&L.length<n;i++){const x=5+r()*62,y=5+r()*51;if(ok(x,y)&&free(x,y,.35)&&L.every(q=>hyp(q[0]-x,q[1]-y)>min))L.push([+x.toFixed(2),+y.toFixed(2)])}return L};
     const wpick=(o)=>{const e=Object.entries(o),s=e.reduce((a,[,v])=>a+v.r,0);let v=r()*s;for(const[i,q]of e){v-=q.r;if(v<=0)return i}return e[0][0]};
     for(const[x,y]of spot((x,y)=>Map2.grass(x,y)<-.5&&Map2.land(x,y)>.55&&Map2.water(x,y)<-.7,17,2))d.shells.push([wpick(SHELLS),x,y]);
@@ -89,9 +89,9 @@ const Fishes={a:[],t:0,zone(x,y){return Map2.water(x,y)>.3&&Map2.land(x,y)>-.2?(
   near(){let m=null,d=3.6;for(const f of this.a){if(f.al<.5)continue;const q=hyp(f.x-P.x,f.y-P.y);if(q<d){d=q;m=f}}return m}};
 /* ---------- 釣魚 ---------- */
 const Rod={st:0,fish:null,
-  start(f){Mode.set('fish');this.fish=null;this.tgt=f;P.stop();P.lookAt(f);const d=hyp(f.x-P.x,f.y-P.y),k=Math.max(.2,(d-.55)/d);let bx=P.x+(f.x-P.x)*k,by=P.y+(f.y-P.y)*k;if(dry(bx,by)){bx=f.x;by=f.y}this.b={x:P.x,y:P.y,z:1.6,x1:bx,y1:by,t:0};this.st=1;this.tt=0;this.nib=0;Snd.fx('cast');Cam.zoom=1.22;P.sq=.12;UI.act({icon:'i_rod',label:'等一下'})},
+  start(f){Mode.set('fish');this.fish=null;this.tgt=f;P.stop();P.lookAt(f);const d=hyp(f.x-P.x,f.y-P.y),k=Math.max(.2,(d-.55)/d);let bx=P.x+(f.x-P.x)*k,by=P.y+(f.y-P.y)*k;if(dry(bx,by)){bx=f.x;by=f.y}this.b={x:P.x,y:P.y,z:1.6,x1:bx,y1:by,t:0};this.st=1;this.tt=0;this.nib=0;this.bite=0;Snd.fx('cast');Cam.zoom=1.22;P.sq=.12;UI.act({icon:'i_rod',label:'等一下'})},
   tap(){if(this.st==2||this.st==3){if(this.bite>0)this.catch();else{this.end(this.st==3?'太早拉了，牠嚇跑了':null);if(this.fishy){this.fishy.flee=1.4;this.fishy.a=rand(0,6)}}}},
-  catch(){const f=this.fish,I=IT[f.id];this.st=5;Snd.fx('splash');Fx.splash(this.b.x,this.b.y,16,1.4);Fishes.a.splice(Fishes.a.indexOf(f),1);this.tt=0;Cam.zoom=1.45;navigator.vibrate&&navigator.vibrate(60);setTimeout(()=>{this.st=0;this.fish=null;Get.show(f.id)},560)},
+  catch(){const f=this.fish;if(!f)return;const I=IT[f.id];this.bite=0;this.st=5;Snd.fx('splash');Fx.splash(this.b.x,this.b.y,16,1.4);Fishes.a.splice(Fishes.a.indexOf(f),1);this.tt=0;Cam.zoom=1.45;navigator.vibrate&&navigator.vibrate(60);setTimeout(()=>{this.st=0;this.fish=null;Get.show(f.id)},560)},
   end(msg){this.st=0;this.fish=null;this.bite=0;Mode.set('walk');Cam.zoom=1;if(msg)UI.toast(msg,'i_rod')},
   step(dt){const b=this.b;this.tt+=dt;if(this.st==1){b.t+=dt*1.9;const k=Math.min(1,b.t);b.x=lerp(P.x,b.x1,k);b.y=lerp(P.y,b.y1,k);b.z=1.6*(1-k)+Math.sin(k*Math.PI)*1.5;if(k>=1){b.z=0;this.st=2;this.tt=0;Snd.fx('plop');Fx.splash(b.x,b.y,6,.6);UI.act({icon:'i_rod',label:'等一下'})}}
     else if(this.st==2){const f=this.tgt;if(!Fishes.a.includes(f)){this.end('魚走掉了');return}this.fishy=f;const d=hyp(b.x-f.x,b.y-f.y);if(this.tt>.7){this.fish=f;const a=Math.atan2(b.y-f.y,b.x-f.x);let q=a-f.a;q=Math.atan2(Math.sin(q),Math.cos(q));f.a+=q*Math.min(1,dt*4);if(d>.34){f.x+=Math.cos(f.a)*.85*dt;f.y+=Math.sin(f.a)*.85*dt}else{this.st=3;this.nib=1+Math.floor(Math.random()*4);this.nt=rand(.5,1.3);this.bite=0}}if(this.tt>9)this.end('好像沒有魚理你')}
@@ -113,7 +113,7 @@ const Get={show(id,o={}){const I=IT[id],k=I.k;Mode.set('get');P.stop();P.dir='f'
 const Mode={m:'title',set(m){this.m=m;document.body.dataset.m=m;if(m!='walk'){P.vx=P.vy=0;Joy.end()}},is:m=>Mode.m==m};
 /* ---------- 找出眼前能做的事 ---------- */
 let FL=[];
-const Act={cur:null,find(){if(!Mode.is('walk'))return null;if(GL.V.ind)return Room.act();const L=[];const ad=(d,pri,o)=>L.push(Object.assign({s:d-pri},o));
+const Act={cur:null,find(){if(!Mode.is('walk'))return null;if(GL.V.ind)return Room.act();if(Party.away)return Party.find();const L=[];const ad=(d,pri,o)=>L.push(Object.assign({s:d-pri},o));if(Party.role)Party.near(ad);
     for(const r of Res.on){if(r.hidden)continue;const d=hyp(r.x-P.x,r.y-P.y);if(d<(r.ghost?2.7:1.75))ad(d,2.4,{icon:'talk',label:r.R.n,o:r,z:r.H+.35,go:()=>Talk.start(r)})}
     for(const d of Drops.a){const q=hyp(d.x-P.x,d.y-P.y);if(q<1.15&&d.z<.2)ad(q,1.5,{icon:IT[d.id].f,label:d.id=='weed'?'拔草':'撿起來',o:d,z:.75,go:()=>pickDrop(d)})}
     const b=Bugs.near();if(b)ad(hyp(b.x-P.x,b.y-P.y),2.1,{icon:'i_net',label:'捕蟲',o:b,z:(b.z||0)+.55,go:()=>Net.swing(b)});
@@ -128,6 +128,7 @@ const Act={cur:null,find(){if(!Mode.is('walk'))return null;if(GL.V.ind)return Ro
       else if((o.k=='bench'||o.sit)&&q<1.35)ad(q,.4,{icon:'n_rattan',label:'坐一下',o,z:1.3,go:()=>sit(o)});
       else if(o.k=='furn'&&q<1.5)ad(q,.2,{icon:o.f,label:'看看',o,z:o.H+.1,go:()=>useFurn(o)});
       else if(o.k=='banyan'&&q<2.3)ad(q,-.4,{icon:'i_leaf',label:'大榕樹',o:Object.assign(o.at||(o.at={}),{x:P.x,y:P.y}),z:2.6,go:()=>banyan()});
+      else if(o.k=='port'&&q<1.7)ad(q,.8,{icon:'h_boat',label:'港口',o,z:2.75,go:()=>Party.sheet()});
       else if(o.k=='well'&&q<1.6)ad(q,.2,{icon:'i_coin',label:'許願',o,z:2.1,go:()=>wish(o)})}
     Garden.act(ad);for(const o of FL){if(o.cutd)continue;const q=hyp(o.x-P.x,o.y-P.y);if(q<.95)ad(q,-.35,{icon:'m_bouquet',label:'摘花',o,z:o.H+.1,go:()=>{P.lookAt(o);P.sq=.18;o.cutd=1;S.day.picked['p'+o.id]=1;Snd.fx('pluck');Fx.leaves(o.x,o.y,.6,4);Bag.add('bouquet');UI.got('bouquet',1);Save.soon()}})}
     if(!L.length)return null;L.sort((a,b)=>a.s-b.s);return L[0]},
@@ -144,7 +145,7 @@ function pickDrop(d){const I=IT[d.id];if(d.coin){Drops.del(d);coin(d.coin);UI.to
 Get.show2=id=>{const I=IT[id];UI.toast(`第一次撿到${I.n}，已記進圖鑑`,I.f,2600);Snd.fx('get');Fx.spark(P.x,P.y,1.7,7)};
 function dig(s){P.lookAt(s);Mode.set('busy');P.sq=.2;Snd.fx('dig');Fx.puff(s.x,s.y,7,[.62,.46,.32]);setTimeout(()=>{Snd.fx('dig');P.sq=.2;Fx.puff(s.x,s.y,9,[.62,.46,.32])},300);setTimeout(()=>{S.day.picked[s.tag]=1;Day.digs.splice(Day.digs.indexOf(s),1);Get.show(s.id)},720)}
 function hitRock(o){P.lookAt(o);P.sq=.18;o.shk=.25;Snd.fx('knock');const k=S.day.picked[o.id]||0;Fx.puff(o.x,o.y+.1,4,[.8,.78,.74]);navigator.vibrate&&navigator.vibrate(20);if(k>=4){UI.toast('今天敲夠了，讓它休息吧');return}S.day.picked[o.id]=k+1;const a=rand(-.6,.6);if(Math.random()<.45)Drops.add('coin',o.x,o.y+.5,{z:.8,vx:a*2,vy:.8,h:.42,coin:pick([20,30,40,60])});else Drops.add('stone',o.x,o.y+.5,{z:.7,vx:a*2,vy:.8,h:.42});if(k==3)Tasks.hit('rock');Save.soon()}
-function sit(o){Mode.set('sit');P.stop();P.sx0=P.x;P.sy0=P.y;P.x=o.x+(o.bw>1.4?.3*(P.x>o.x?1:-1):0);P.y=o.y+.02;P.dir='f';P.lift=.34;P.sit=1;Tasks.hit('sit');Snd.fx('soft');UI.act({icon:'n_rattan',label:'站起來'});Cam.zoom=.92;UI.rest(true)}
+function sit(o){const k=Party.chair(o,P.x>o.x?1:-1);if(!k){UI.toast('有人坐了。旁邊站一下也不錯','n_rattan');return}Mode.set('sit');P.stop();P.sx0=P.x;P.sy0=P.y;P.x=o.x+(o.bw>1.4?.3*k:0);P.y=o.y+.02;P.dir='f';P.lift=.34;P.sit=1;Tasks.hit('sit');Snd.fx('soft');UI.act({icon:'n_rattan',label:'站起來'});Cam.zoom=.92;UI.rest(true)}
 function stand(){P.lift=0;P.sit=0;P.x=P.sx0;P.y=P.sy0;Cam.zoom=1;Mode.set('walk');UI.rest(false)}
 function wish(o){if(S.money<10){UI.toast('身上沒有零錢','i_coin');return}coin(-10);Snd.fx('plop');Fx.splash(o.x,o.y-.1,6,.7);const W=['希望明天也很慢。','井底傳來「咚」的一聲，好像聽到了。','許了一個願。不能說出來。','水面晃了一下，像在點頭。','丟得很準。願望應該有掛到號。'];UI.toast(pick(W),'i_coin',2600)}
 function banyan(){const F={xmas:'大榕樹掛滿了燈泡，最上面那顆星星歪歪的。據說是阿鱗挖洞挖到樹頂，順手放上去的。',newyear:'大榕樹下有人用粉筆寫了「去年辛苦了」。',lunar:'大榕樹綁上了紅布條。風一吹，像在跟大家拱手拜年。',lantern:'樹枝上掛著一盞盞燈籠，每一盞後面都有一個謎語。',moon:'樹下留了一地的柚子皮。',_:'氣根垂下來，像一個很老很老的簾子。大家說，它比這座島還老。'};UI.note(F[festival()]||F._)}
@@ -155,9 +156,11 @@ const Furn={tv(o,I){o.q.off=!o.q.off;Snd.fx('tick');UI.note(o.q.off?'關掉了�
   gacha(o){if(S.money<100){UI.note('投幣孔寫著「一次 100 貝幣」。身上不夠。');return}UI.ask('投 100 貝幣，轉一次？',['轉！','下次吧'],c=>{if(c)return;coin(-100);Snd.fx('gacha');setTimeout(()=>{const L=Object.keys(SHELLS).concat(Object.keys(FOOD),Object.keys(FRUIT),['ammo','shard']),g=Math.random()<.08?pick(Object.keys(FURN).filter(i=>!FURN[i].fest)):pick(L);if(IT[g].k=='furn')S.store[g]=(S.store[g]||0)+1;else Bag.add(g);UI.toast(IT[g].k=='furn'?`大獎！「${IT[g].n}」送到收納櫃了`:`扭到了${IT[g].n}`,IT[g].f,3000);Snd.fx(IT[g].k=='furn'?'fan':'get')},900)})}};
 /* ---------- 存檔 ---------- */
 const Save={t:0,dirty:false,db:null,soon(){this.dirty=true},pack(){if(!GL.V.ind){S.px=+P.x.toFixed(2);S.py=+P.y.toFixed(2)}S.ground=Drops.a.filter(d=>!d.tag).slice(-60).map(d=>[d.id,+d.x.toFixed(2),+d.y.toFixed(2),d.coin||0]);S.t=Date.now();return JSON.stringify(S)},
-  now(){if(!S||Mode.is('title')||S.flags.intro!=2)return;this.dirty=false;const j=this.pack();try{localStorage.setItem(KEY,j)}catch(e){}if(this.doc&&Date.now()-(this.last||0)>20000){this.last=Date.now();this.doc.set({j,t:S.t}).catch(e=>{if(e&&e.code=='invalid_argument')this.doc=null})}},
+  now(){if(!S||Mode.is('title')||S.flags.intro!=2||Party.role=='guest')return;this.dirty=false;if(this.other()){this.stale=1;return}const j=this.pack();try{localStorage.setItem(KEY,j);localStorage.setItem(KEY+'.t',this.mt=S.t)}catch(e){}if(this.doc&&Date.now()-(this.last||0)>20000){this.last=Date.now();this.doc.set({j,t:S.t}).catch(e=>{if(e&&e.code=='invalid_argument')this.doc=null})}},
   step(dt){this.t+=dt;if(this.t>5&&this.dirty){this.t=0;this.now()}},
-  load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}return s&&s.v?fix(s):null},
+  /* 同一個瀏覽器開了兩個分頁：另一頁存了比較新的，就換成那一份，不要蓋掉它 */
+  other(){try{return+(localStorage.getItem(KEY+'.t')||0)>(this.mt||0)}catch(e){return false}},
+  load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null');this.mt=+(localStorage.getItem(KEY+'.t')||0)}catch(e){}return s&&s.v?fix(s):null},
   /* 先讀到雲端那一份，才准往雲端寫，免得舊的蓋掉新的 */
   async cloud(){try{if(!window.claude||!claude.use)return null;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return null;const id=await user.id();if(!id)return null;const doc=db.collection('data/users/'+id).doc('save');const s=await doc.get();if(s.metadata&&s.metadata.fromCache&&!s.exists)return null;this.doc=doc;if(s.exists){const d=s.data();if(d&&d.j){const o=JSON.parse(d.j);if(o&&o.v)return fix(o)}}}catch(e){}return null}};
 function fix(s){const f=fresh();for(const k in f)if(s[k]===undefined)s[k]=f[k];for(const k in f.opt)if(s.opt[k]===undefined)s.opt[k]=f.opt[k];for(const k in f.tot)if(s.tot[k]===undefined)s.tot[k]=0;return s}

@@ -6,7 +6,7 @@ const Talk={r:null,skip:false,
       say:async(x,m)=>{if(m=='y'&&Math.random()<.45)r.jump(.45);await UI.say(sub(x),m)},
       ask:async(x,o,m)=>UI.choose(sub(x),o,m),
       love:n=>Res.love(id,n),give:(i,n=1)=>{if(IT[i].k=='furn'){S.store[i]=(S.store[i]||0)+n;UI.toast(`收到「${IT[i].n}」，放進收納櫃了`,IT[i].f,3000)}else{Bag.add(i,n);UI.toast(`收到${IT[i].n}`,IT[i].f)}Snd.fx('get')}};return t},
-  async start(r){if(this.r)return;Mode.set('talk');this.r=r;const id=r.id,L=LINES[id],s=Res.s(id),t=this.ctx(r);r.keep=r.path;r.path=null;r.vx=r.vy=0;P.stop();P.lookAt(r);r.lookAt(P);if(r.nap){r.emote('bang',1)}
+  async start(r){if(Party.away)return Party.greet(r);if(this.r)return;Mode.set('talk');this.r=r;const id=r.id,L=LINES[id],s=Res.s(id),t=this.ctx(r);r.keep=r.path;r.path=null;r.vx=r.vy=0;P.stop();P.lookAt(r);r.lookAt(P);if(r.nap){r.emote('bang',1)}
     const V=GL.V,port=V.W<V.H;Cam.lock={x:(P.x+r.x)/2,y:(P.y+r.y)/2+(port?1.7:.9)/1};Cam.zoom=port?1.22:1.25;UI.dlg(r);Snd.fx('tick');
     try{const met='met_'+id,dk=S.day.talk,n=dk[id]=(dk[id]||0)+1,q=S.day.q[id];
       if(!S.flags[met]){await L.meet(t);S.flags[met]=1;Res.love(id,3);S.tot.talk++;Tasks.hit('talk')}
@@ -50,11 +50,12 @@ const Story={wants(id){const L=LINES[id].ep||[],s=Res.s(id),e=L[s.ep];return!!e&
     await line('buffalo','……');await line('buffalo','所以這三年，我們八個人，每天見面，每天都沒有講。');if(!by('spoonbill').hidden)await line('spoonbill','難怪我每年回來，都覺得這座島特別安靜。');await line('bear','{me}。你來點。'.replace('{me}',S.name),'y');
     const c=await UI.askP('你的手放在開關上。',['點燈','深呼吸，再點燈']);if(c)await sleep(900);UI.dlg(null);S.flags.logw=['第一行寫著：「燈亮了。大家都來了。」'][0];Snd.fx('switch');await sleep(500);Beam.on(.5);await sleep(260);Beam.on(0);await sleep(700);Beam.on(.8);await sleep(120);Beam.on(0);await sleep(200);Beam.on(1);Snd.fx('fan');Snd.play('song');S.flags.lit=Clock.key();S.story=8;Cam.lock={x:L.x-1,y:L.y-3.4};Cam.zoom=.66;for(const r of who){r.emote(pick(['heart','spark','note']),4);r.dir='f'}for(let i=0;i<9;i++){Fx.spark(L.x+rand(-4,3),L.y-1+rand(-1,2),rand(2,7),8);await sleep(420)}
     await line('magpie','它剛剛！它剛剛是不是抖了一下！像打噴嚏！');await line('cat','……它以前就這樣。','y');await line('pangolin','我們可以……以後每天都來點嗎？');await line('buffalo','各位鄉親。今天，沒有別的事了。');await line('buffalo','今天，燈亮了。','y');UI.dlg(null);await UI.wipe(()=>{Cam.lock=null;Cam.zoom=1;for(const r of who){r.hold=0;Res.place(r,true)}P.x=L.x;P.y=L.y+1.3;Cam.snap()});Mode.set('walk');UI.letter('燈塔日誌','最後一頁不再是空的了。\n\n你寫下今天的日期，然後想了很久，只寫了一句：\n\n「燈亮了。大家都來了。」','');S.flags.beam=1;Save.now()},
-  daily(){if(S.flags.lit&&S.story<9&&S.flags.lit!=Clock.key()){S.story=9;const r=Res.by.dog;Res.place(r,true);setTimeout(()=>{if(Mode.is('walk')){UI.toast('碼頭那邊好像有船進港了','i_bottle',4200);Snd.fx('horn')}},5200)}}};
+  daily(){if(Party.away)return;if(S.flags.lit&&S.story<9&&S.flags.lit!=Clock.key()){S.story=9;const r=Res.by.dog;Res.place(r,true);setTimeout(()=>{if(Mode.is('walk')){UI.toast('碼頭那邊好像有船進港了','i_bottle',4200);Snd.fx('horn')}},5200)}}};
 const Beam={k:0,t:0,a:0,on(k){this.k=k;this.now=k},step(dt){this.a+=dt*.55;if(S&&S.flags.beam)this.k=Clock.h>=17.6||Clock.h<5.6?1:0},draw(E){if(this.k<=0)return;const L=House.light,z=L.H*.872;GL.part({f:FR.dot,x:L.x,y:L.y+.05,z,h:3.4*this.k,ay:.5,ax:.5,tint:[1,.93,.65],a:.9*this.k,lit:1});GL.part({f:FR.dot,x:L.x,y:L.y+.05,z,h:1.3,ay:.5,ax:.5,tint:[1,1,.9],a:this.k,lit:1});for(const o of[0,Math.PI]){const a=this.a+o,c=Math.cos(a),s=Math.sin(a);const f=FR.dot;GL.part({f,x:L.x+c*7,y:L.y+s*2,z:z+s*.6,h:1.3,ax:.5,ay:.5,sx:12.5*Math.max(.18,Math.abs(c)),rot:0,tint:[1,.95,.72],a:.34*this.k,lit:1})}GL.light({x:L.x,y:L.y+1,z:2,r:6.5,c:[1,.86,.5],k:.7*this.k})}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- 信箱 ---------- */
-const MAILS=[{id:'hello',when:()=>true,from:'里長伯',t:'歡迎入住',b:'新鄰居你好：\n\n房子的鑰匙、垃圾日、還有我的簡歷，本來都要放在這封信裡。\n\n後來我睡著了，所以只有這張紙。\n\n有事來菜園找我。沒事也可以。',gift:'orange'},
+const MAILS=[{id:'port',when:()=>Link.ok&&S.flags.days>=2,from:'里長伯',t:'碼頭的鐘修好了',b:'各位鄉親：\n\n碼頭的鐘修好了。是琵叔修的，我負責在旁邊看。\n\n敲一下，港口就開了。把號碼告訴朋友，他們的船就找得到這裡。\n\n一座島坐四個人剛剛好。再多，蛋餅會不夠。'},
+ {id:'hello',when:()=>true,from:'里長伯',t:'歡迎入住',b:'新鄰居你好：\n\n房子的鑰匙、垃圾日、還有我的簡歷，本來都要放在這封信裡。\n\n後來我睡著了，所以只有這張紙。\n\n有事來菜園找我。沒事也可以。',gift:'orange'},
  {id:'bank',when:()=>S.flags.days>=2,from:'吉桑',t:'恭喜您獲選',b:'親愛的人客：\n\n恭喜您獲選為本店「每日一客」！\n\n（每天只有一個客人的時候，那個人就是。）\n\n附上小禮，請再度光臨。',gift:'wheel'},
  {id:'bear2',when:()=>S.flags.days>=3,from:'阿墩',t:'（沒有標題）',b:'今天的蛋餅比昨天好。\n\n想跟你說這件事，所以寫信。\n\n沒有別的事。',gift:'danbing'},
  {id:'deer2',when:()=>S.flags.days>=4,from:'朵朵',t:'春天寄來的',b:'我替一朵花代筆：\n\n「你昨天經過的時候，風很大，你用手幫我擋了一下。\n\n我會記得的。」',gift:'honey'},

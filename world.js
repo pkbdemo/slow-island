@@ -7,7 +7,7 @@ function rngOf(seed){let s=(seed>>>0)||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 /* ---------- 時間與節日 ---------- */
-const Clock={off:null,now(){const d=new Date();if(this.off!=null){d.setHours(0,0,0,0);d.setTime(d.getTime()+this.off*36e5)}return d},
+const Clock={off:null,tz:0,now(){const d=new Date(Date.now()+this.tz);if(this.off!=null){d.setHours(0,0,0,0);d.setTime(d.getTime()+this.off*36e5)}return d},
   get h(){const d=this.now();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600},
   key(d=this.now()){const e=new Date(d.getTime()-5*36e5);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')},   // 早上五點換日
   get m(){return this.now().getMonth()+1}};

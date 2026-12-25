@@ -1,0 +1,15 @@
+{
+  "name": "slow-island-net",
+  "private": true,
+  "description": "把連線套件打包成一個檔案：../net.lib.js",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --target=es2020,safari15,chrome100,firefox100 --legal-comments=none --outfile=../net.lib.js"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "trystero": "0.27.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

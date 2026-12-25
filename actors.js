@@ -7,7 +7,7 @@ class Actor{
   constructor(id,x,y){Object.assign(this,{id,x,y,vx:0,vy:0,dir:'f',flip:false,ph:0,bob:0,mv:0,sq:0,face:0,path:null,spd:2.1,emo:null,emoT:0,z:0,vz:0,hop:0,hue:0,seed:(hash(id)%100)/10,say:null,blink:0})}
   turn(dx,dy){if(Math.abs(dx)>Math.abs(dy)*1.15){this.dir='s';this.flip=dx>0}else if(Math.abs(dy)>.001)this.dir=dy>0?'f':'b'}
   lookAt(o){this.turn(o.x-this.x,o.y-this.y)}
-  emote(k,t=1.9){this.emo=k;this.emoT=t;this.emo0=t;if(k=='bang'||k=='heart'||k=='idea')this.jump(.7)}
+  emote(k,t=1.9){this.en=(this.en||0)+1;this.emo=k;this.emoT=t;this.emo0=t;if(k=='bang'||k=='heart'||k=='idea')this.jump(.7)}
   jump(p=1){if(this.z<=0){this.vz=3.1*p;this.z=.001}}
   go(x,y,then){const P=Nav.path(this.x,this.y,x,y);this.path=P&&P.length?P:null;this.then=then||null;if(!this.path&&then){this.then=null;then()}return!!P}
   stop(){this.path=null;this.then=null;this.vx=this.vy=0}
