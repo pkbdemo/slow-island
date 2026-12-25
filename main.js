@@ -43,7 +43,7 @@ function drawIsland(E){const V=GL.V,hw=V.W/2/V.U;
   for(const s of Day.digs||[])GL.flat({f:fr('crack'),x:s.x,y:s.y,h:FR.bob?.72:.62,ay:.5,ax:.5,a:FR.bob?1:.85,tint:FR.bob?null:[.30,.22,.15]});
   // 物件
   for(const o of Obj){if(o.k=='crop'&&Farm.hides(o))continue;const s=V.cy-o.y;if(s>V.sh+7||s<V.sb-(o.H>3?9:3))continue;if(Math.abs(o.x-V.cx)>hw*1.75+4)continue;if(o.shk>0)o.shk-=E.dt;
-    let a=1;if(o.tall&&!GL.V.ind){const F=fr(o.f),w=o.k=='house'?o.bw*.5+.1:F.w/F.h*o.H*.5,dy=(o.y-P.y)*V.st;if(dy>.04&&dy<o.H*.97&&Math.abs(P.x-o.x)<w)a=o.k=='house'||o.k=='banyan'?.42:.36;if(Mode.is('farm')&&o.y>FY0+FRW*CH-.2&&o.y<FY0+FRW*CH+6&&Math.abs(o.x-14.9)<6.4)a=.12;o.fa=o.fa==null?a:o.fa+(a-o.fa)*Math.min(1,E.dt*9);a=o.fa}
+    let a=1;if(o.tall&&!GL.V.ind){const F=fr(o.f),w=o.k=='house'?o.bw*.5+.1:F.w/F.h*o.H*.5,dy=(o.y-P.y)*V.st;if(dy>.04&&dy<o.H*.97&&Math.abs(P.x-o.x)<w)a=o.k=='house'||o.k=='banyan'?.42:.36;if((Mode.is('farm')||Mode.is('pull'))&&o.y>FY0+FRW*CH-.2&&o.y<FY0+FRW*CH+6&&Math.abs(o.x-14.9)<6.4)a=.12;o.fa=o.fa==null?a:o.fa+(a-o.fa)*Math.min(1,E.dt*9);a=o.fa}
     const far=s>V.sh*.985;const q={f:fr(o.cutd?'p_tuft':o.f),x:o.x,y:o.y+(o.oy||0),by:o.y,h:o.cutd?.4:o.H,flip:o.flip,sway:o.sway||0,ph:o.ph||0,tint:o.tint,sh:o.sh?1:0,a,shA:o.sh?1:0,rot:o.shk>0?Math.sin(o.shk*42)*.035*Math.min(1,o.shk*3):0,flash:Deco.sel===o?.16+.12*Math.sin(T*6):0,skew:0};if(Deco.sel===o&&!Deco.ok)q.a=.5;if(far)GL.far(q);else GL.item(q);if(o.sh&&!o.bw)GL.blob(o.x,o.y,(o.r||.3)*1.25,(o.r||.3)*.62,.55);
     if(o.k=='tree'&&a>.6){const n=Tree.fruit(o);if(n){const d=TREES[o.t];for(let i=0;i<n;i++)GL.item({f:fr('c_'+d.fruit),x:o.x+[-.32,.02,.34][i]*d.wide*o.H*.8,y:o.y,z:o.H*(d.top+[.06,-.07,.09][i]),h:.44,by:o.y+.01,rot:q.rot,sway:0,ay:.5,ax:.5})}}
     if(E.night>.02){if(o.lamp){GL.light({x:o.x,y:o.y+.2,z:.4,r:3.3,c:[1,.70,.36],k:.95});GL.part({f:FR.dot,x:o.x,y:o.y+.02,z:o.H*.87,h:1.5,ay:.5,ax:.5,tint:[1,.82,.5],a:.75*E.night,lit:1})}
@@ -62,7 +62,7 @@ function drawIsland(E){const V=GL.V,hw=V.W/2/V.U;
   // 雨
   if(E.wet){for(let i=0;i<(V.W<V.H?46:74);i++){const k=(i*.6180339)%1,t=(T*1.7+k*9.7)%1;GL.over({f:FR.drop,x:((i*.7548776+Math.floor(T*1.7+k*9.7)*.317)%1-.5)*V.W/U*1.1+t*-.6,y:(1.15-t*2.3)*.5*V.H/U,h:.95,sx:.42,rot:-.14,a:.42,tint:[.86,.93,1],lit:1,ax:.5})}
     for(let i=0;i<3;i++){const x=P.x+rand(-6,6),y=P.y+rand(-8,6);Fx.add({f:'ring',x,y,z:.02,flat:1,h:.12,grow:2.4,life:.4,a:.4,tint:[.92,.97,1]})}}
-  Bugs.draw();Fishes.draw();Drops.draw();Garden.draw(E.dt);Farm.draw(E);Res.draw();Beam.draw(E)}
+  Bugs.draw();Fishes.draw();Drops.draw();Garden.draw(E.dt);Farm.draw(E);Stall.draw();Res.draw();Beam.draw(E)}
 const MOUNT=[[.45,-6.5,2.5,2.0,1],[.45,2.2,3.2,2.3,1],[.45,9.5,2.3,2.2,1],[.7,-2.0,1.6,2.6,1],[.7,6.4,1.5,2.4,1],[.7,-10,1.4,2.6,1]],CLOUD=[{i:0,x:.05,y:.42,h:1.3,v:.35,k:1,a:.9},{i:1,x:.5,y:.2,h:.95,v:.25,k:.7,a:.75},{i:2,x:.86,y:.56,h:1.5,v:.42,k:1.2,a:.9},{i:3,x:1.2,y:.3,h:1.1,v:.3,k:.8,a:.8}];
 /* ---------- 主迴圈 ---------- */
 const V_port=()=>GL.V.W<GL.V.H;
@@ -74,7 +74,7 @@ function tick(dt){T+=dt;GL.V.t=T%6283;const m=Mode.m;
   if(m=='walk'||m=='net'||m=='fish'||m=='sit'){if(m=='walk')input(dt);else P.vx=P.vy=0}
   P.step(dt,.3);P.pep=Math.max(0,(P.pep||0)-dt);P.swell=Math.max(0,(P.swell||0)-dt);P.wide=1;
   if(P.mv>.5){const s=Math.floor(P.ph/Math.PI);if(s!=P.fs){P.fs=s;const sand=!GL.V.ind&&Map2.grass(P.x,P.y)<0,dk=GL.V.ind||onDeck(P.x,P.y)||Map2.plaza(P.x,P.y)>0;Snd.fx(dk?'step2':sand?'step1':'step0');if((P.real||0)>4.2&&!GL.V.ind)Fx.puff(P.x,P.y,2,sand?[.96,.9,.74]:[.85,.88,.66]);if(sand&&!onDeck(P.x,P.y))Fx.add({f:'disc',x:P.x+(s%2?.09:-.09),y:P.y,z:.01,h:.13,flat:1,life:6,a:.18,tint:[.45,.33,.2],fo:.4})}}
-  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind)Room.step(dt);else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);if(m=='walk')Act.step();
+  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind)Room.step(dt);else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);Pull.step(dt);Stall.step(dt);if(m=='walk')Act.step();
   if(ind&&m!='deco'&&Cam.lock==null){Cam.x=lerp(Cam.x,Room.sx(),1-Math.exp(-dt*6));Cam.y=Room.cy;GL.V.cx=Cam.x;GL.V.cy=Cam.y;const z=Cam.z;Cam.z=1}else Cam.step(dt);
   if(m=='title'){const a=T*.05;Cam.lock={x:STC.x+Math.sin(a)*STC.w,y:STC.y+Math.cos(a*.8)*STC.h};if(Math.random()<dt*.85){const r=pick(Res.on);if(!r.hidden&&!r.emo){r.emote(pick(['heart','note','spark','note']),1.8);r.jump(.55)}}}
   if(T-envT>.5||envT>T){envT=T;envC=envAt(Clock.h,Sky.at(),SEASON(Clock.m))}const E=Object.assign({},envC,{dt});E.night=ind?E.night:E.night;
@@ -106,7 +106,7 @@ function guard(){const c=GL.cv;c.addEventListener('webglcontextlost',e=>{e.preve
   c.addEventListener('webglcontextrestored',async()=>{try{GL=mkGL(GL.V);await loadArt();GL.resize();lost=0}catch(e){console.error(e)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lost)setTimeout(()=>{if(lost)UI.toast('畫面睡著了。關掉再打開一次就好，進度都在。',null,9000)},4000)})}
 async function boot(){if(!GL){$('go').textContent='這個瀏覽器不支援 WebGL2';return}
-  readAtlas();guard();await loadArt();buildIsland();FL=Obj.filter(o=>o.k=='flower');festBuild();Party.init();Res.boot();UI.init();Farm.init();GL.resize();bindInput();
+  readAtlas();guard();await loadArt();buildIsland();FL=Obj.filter(o=>o.k=='flower');festBuild();Party.init();Res.boot();UI.init();Farm.init();Pull.init();GL.resize();bindInput();
   let old=Save.load();S=old||fresh();begin(S);Mode.set('title');stage(1);stageCam();P.x=36;P.y=60;last=performance.now();requestAnimationFrame(frame);
   const go=$('go');go.disabled=false;const vis=$('visit'),lab=()=>{const own=S.flags.intro==2,to=Party.to;go.textContent=to?'坐船去朋友的島':own?`繼續，${S.name}`:'上島';$('again').hidden=!own||!!to;$('movein').hidden=own||!!to;vis.hidden=!Link.ok;vis.textContent=!to?'去朋友的島':own?'回自己的島':'先上自己的島';$('sub').textContent=to?`往 ${code3(to)} 號港口`:Party.bad?'這個瀏覽器不能坐船，請用 Safari 或 Chrome 打開連結':'不急，慢慢來。'};lab();const t0=S.t||0,use=o=>{S=o;resetOut();begin(S);if(Mode.is('title'))stage(1)};Save.cloud().then(o=>{if(!o||!(S.flags.intro!=2||o.t>t0+3000))return;if(Mode.is('title')){use(o);lab();return}
     const w=setInterval(()=>{if(!Mode.is('walk'))return;clearInterval(w);UI.ask('你的 Claude 帳號裡有一份比較新的進度。要換成那一份嗎？',['換過去','用現在這份'],c=>{if(c)return;use(o);enterGame()})},500)});
@@ -122,7 +122,7 @@ function stageCam(){const V=GL.V,W=V.W,H=V.H,port=W<H,low=!port&&H<=480;Cam.zoom
 const STAGE={spoonbill:[33.05,33.3],buffalo:[34.95,33.3],bear:[37.4,33.3],monkey:[39.25,33.5],cat:[33.9,35.5],magpie:[35.55,35.8],pangolin:[37.25,35.8],deer:[38.95,35.5],dog:[36.1,33.0]};
 function stage(on){for(const r of Res.on){if(!on){r.hold=0;continue}const p=STAGE[r.id];r.stop();r.hidden=!Res.here(r);r.asleep=r.nap=false;r.ghost=0;r.lift=0;r.hold=1;r.x=p[0];r.y=p[1];r.dir='f';r.emo=null}}
 function resetOut(){for(const o of Obj.filter(o=>o.k=='furn'||o.q))unput(o)}
-function begin(s){Drops.a=[];for(const[i,x,y,c]of s.ground||[])if(IT[i])Drops.add(i,x,y,{keep:1,coin:c||undefined,h:i=='coin'?.42:.55});P.id=s.look;P.hue=s.hue;P.hat=!!s.flags.hat&&festival()=='xmas';for(const q of s.out)outAdd(q);Garden.build();Nav.build();Res.scatter();if(s.flags.intro==2){Day.roll();Day.apply()}}
+function begin(s){Drops.a=[];for(const[i,x,y,c]of s.ground||[])if(IT[i])Drops.add(i,x,y,{keep:1,coin:c||undefined,h:i=='coin'?.42:.55});P.id=s.look;P.hue=s.hue;P.hat=!!s.flags.hat&&festival()=='xmas';for(const q of s.out)outAdd(q);Garden.build();Stall.build();Nav.build();Res.scatter();if(s.flags.intro==2){Day.roll();Day.apply()}}
 async function enterGame(){if(GL.V.ind)Room.leave();Cam.zoom=1;stage(0);Res.scatter();if(S.flags.intro!=2){S.day.key='';Day.roll();Day.apply();await intro();return}Day.roll();Day.apply();P.x=S.px||24.2;P.y=S.py||44.6;if(!free(P.x,P.y,.28)){P.x=24.2;P.y=44.6}P.dir='f';Cam.snap();Mode.set('walk');UI.hud();Snd.auto();if(Mail.list().length)setTimeout(()=>UI.toast('信箱裡有信','i_letter',3000),1600);Story.daily();Party.again()}
 Save.wipe=function(){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.t')}catch(e){}if(this.doc)this.doc.delete().catch(()=>{});S=fresh();this.dirty=false;S.flags.intro=0;location.reload()};
 Mode.set('title');boot().catch(e=>{console.error(e);$('go').textContent='圖沒有載入，請重新整理'});
