@@ -19,7 +19,7 @@ const Talk={r:null,skip:false,
           await this.menu(t,q)}}}
     catch(e){if(e!=='bye')console.error(e)}
     this.end(r)},
-  hello(L,r){const h=Clock.h,k=Sky.at()=='rain'&&Math.random()<.6?'rain':h>=5&&h<11?'morn':h<16.5&&h>=11?'day':h<20&&h>=16.5?'eve':'night';return pick(L.hi[k]||L.hi.day)},
+  hello(L,r){const w=Farm.word(r.id);if(w)return w;const h=Clock.h,k=Sky.at()=='rain'&&Math.random()<.6?'rain':h>=5&&h<11?'morn':h<16.5&&h>=11?'day':h<20&&h>=16.5?'eve':'night';return pick(L.hi[k]||L.hi.day)},
   async festGift(t,f){const L={xmas:['gifts','macaron','xtree','honey','wheel','pinecake','noodle'],lunar:['redlamp','kumquat','plum','orange','tangyuan'],moon:['mooncake','pumpkin','skewer','orange'],lantern:['tangyuan','redlamp'],newyear:['wheel','boba','noodle']}[f];if(!L)return;const i=L[(Object.keys(RES).indexOf(t.id)+new Date().getFullYear())%L.length];
     if(f=='lunar'){await t.say('來，紅包。小小的，心意大大的。','y');coin(pick([66,88,168,188]))}else await t.say({xmas:'這個給你。聖誕禮物。',moon:'這個給你，帶回家慢慢吃。',lantern:'這個給你。元宵快樂。',newyear:'新年的第一份禮物，給你。'}[f],'y');t.give(i);if(f=='xmas'&&t.id=='magpie'){await t.say('還有這個！你也要戴！全島就差你一個！','y');S.flags.hat=1;P.hat=1;Snd.fx('get')}},
   async menu(t,q){const id=t.id,L=LINES[id];const o=[],go=[];const add=(a,f)=>{o.push(a);go.push(f)};
@@ -56,6 +56,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- 信箱 ---------- */
 const MAILS=[{id:'port',when:()=>Link.ok&&S.flags.days>=2,from:'里長伯',t:'碼頭的鐘修好了',b:'各位鄉親：\n\n碼頭的鐘修好了。是琵叔修的，我負責在旁邊看。\n\n敲一下，港口就開了。把號碼告訴朋友，他們的船就找得到這裡。\n\n一座島坐四個人剛剛好。再多，蛋餅會不夠。'},
  {id:'hello',when:()=>true,from:'里長伯',t:'歡迎入住',b:'新鄰居你好：\n\n房子的鑰匙、垃圾日、還有我的簡歷，本來都要放在這封信裡。\n\n後來我睡著了，所以只有這張紙。\n\n有事來菜園找我。沒事也可以。',gift:'orange'},
+ {id:'farm',when:()=>!(S.farm&&S.farm.ok),from:'里長伯',t:'有一塊田',b:'各位鄉親：\n\n我家門口那塊田，一個人種不完。……其實是彎腰會想睡覺。\n\n下面兩排借你種。種子在田邊的箱子裡，錢放進去就好，我不會數。\n\n不急。菜也不急。'},
  {id:'bank',when:()=>S.flags.days>=2,from:'吉桑',t:'恭喜您獲選',b:'親愛的人客：\n\n恭喜您獲選為本店「每日一客」！\n\n（每天只有一個客人的時候，那個人就是。）\n\n附上小禮，請再度光臨。',gift:'wheel'},
  {id:'bear2',when:()=>S.flags.days>=3,from:'阿墩',t:'（沒有標題）',b:'今天的蛋餅比昨天好。\n\n想跟你說這件事，所以寫信。\n\n沒有別的事。',gift:'danbing'},
  {id:'deer2',when:()=>S.flags.days>=4,from:'朵朵',t:'春天寄來的',b:'我替一朵花代筆：\n\n「你昨天經過的時候，風很大，你用手幫我擋了一下。\n\n我會記得的。」',gift:'honey'},

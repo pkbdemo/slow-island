@@ -5,8 +5,8 @@ let S=null,T=0;
 const fresh=()=>({v:1,name:'',look:'g1',hue:0,born:Date.now(),money:600,bag:[],dex:{},don:{},home:{lv:0,wall:'wallcream',floor:'plank',items:[{id:'bed',x:1.6,y:1.5},{id:'table',x:5.4,y:1.7},{id:'stool',x:6.7,y:2.1}],walls:['wallcream'],floors:['plank']},store:{lampf:1,stool:1,monstera:1},out:[],res:{},flags:{},trees:{},day:{key:''},stamps:0,cards:0,story:0,garden:[],tot:{fish:0,bug:0,shell:0,fruit:0,talk:0,gift:0,quest:0},opt:{mus:.55,sfx:.8,voice:1,joy:1},t:0});
 /* ---------- 背包 ---------- */
 const Bag={max:36,n:id=>S.bag.reduce((a,b)=>a+(b.id==id?b.n:0),0),used:()=>S.bag.length,
-  add(id,n=1){const st=IT[id]&&IT[id].k=='furn'?1:id=='cabbage'||id=='suan'?999:30;for(const b of S.bag)if(b.id==id&&b.n<st){const k=Math.min(n,st-b.n);b.n+=k;n-=k;if(!n)break}while(n>0){if(S.bag.length>=this.max)return false;const k=Math.min(n,st);S.bag.push({id,n:k});n-=k}Save.soon();return true},
-  room(id){return S.bag.length<this.max||S.bag.some(b=>b.id==id&&b.n<30&&IT[id].k!='furn')},
+  add(id,n=1){const st=IT[id]&&IT[id].k=='furn'?1:IT[id]&&IT[id].k=='veg'?999:30;for(const b of S.bag)if(b.id==id&&b.n<st){const k=Math.min(n,st-b.n);b.n+=k;n-=k;if(!n)break}while(n>0){if(S.bag.length>=this.max)return false;const k=Math.min(n,st);S.bag.push({id,n:k});n-=k}Save.soon();return true},
+  room(id){return S.bag.length<this.max||S.bag.some(b=>b.id==id&&(b.n<30||IT[id].k=='veg')&&IT[id].k!='furn')},
   take(id,n=1){if(this.n(id)<n)return false;for(let i=S.bag.length-1;i>=0&&n;i--){const b=S.bag[i];if(b.id!=id)continue;const k=Math.min(n,b.n);b.n-=k;n-=k;if(!b.n)S.bag.splice(i,1)}Save.soon();return true}};
 const coin=n=>{S.money=Math.max(0,S.money+n);UI.money();Save.soon();if(n>0)Snd.fx('coin')};
 /* ---------- 玩家 ---------- */
@@ -46,7 +46,7 @@ const Day={roll(){const k=Clock.key();if(S.day.key==k||Party.away)return false;c
     this.digs=d.digs.map((s,i)=>({x:s[1],y:s[2],id:s[0],tag:'d'+i})).filter(s=>!d.picked[s.tag]);for(const q of S.day.lost||[])if(!d.picked[q.tag])Drops.add(q.id,q.x,q.y,{tag:q.tag,shine:1,lost:q.q})}};
 /* ---------- 今天的小事（集點卡） ---------- */
 const TASKS={fish:{t:'釣 2 條魚',n:2},bug:{t:'抓 2 隻蟲',n:2},shell:{t:'撿 3 個貝殼',n:3},fruit:{t:'摘 3 顆水果',n:3},talk:{t:'跟 3 個居民聊天',n:3},gift:{t:'送 1 份禮物',n:1},weed:{t:'拔 4 株雜草',n:4},sell:{t:'賣東西給吉桑',n:1},donate:{t:'捐 1 樣東西給生態館',n:1},dig:{t:'挖出 1 個古物',n:1},deco:{t:'擺 1 件家具',n:1},rock:{t:'敲 1 顆石頭',n:1},eat:{t:'吃 1 樣東西',n:1},sit:{t:'找張椅子坐一下',n:1}};
-const Tasks={make(r,first){const L=first?['talk','fish','shell']:[];const k=Object.keys(TASKS);while(L.length<3){const i=pick(k,r);if(!L.includes(i))L.push(i)}S.day.tasks=L.map(i=>({i,c:0}))},
+const Tasks={make(r,first){const L=first?['talk','fish','shell']:[];const k=Object.keys(TASKS).filter(i=>!TASKS[i].if||TASKS[i].if());while(L.length<3){const i=pick(k,r);if(!L.includes(i))L.push(i)}S.day.tasks=L.map(i=>({i,c:0}))},
   hit(i,n=1){for(const t of S.day.tasks){if(t.i!=i||t.done)continue;t.c+=n;if(t.c>=TASKS[i].n){t.done=1;S.stamps++;UI.toast(`集到 1 點：${TASKS[i].t}`,'i_star');Snd.fx('stamp');Fx.spark(P.x,P.y,1.6,7);if(S.stamps>=9){S.stamps-=9;S.cards++;const g=pick(Object.keys(FURN).filter(x=>!FURN[x].fest));S.store[g]=(S.store[g]||0)+1;setTimeout(()=>{UI.toast(`集點卡滿了！換到「${FURN[g].n}」，放進家裡的收納櫃了`,'i_gift',4200);Snd.fx('fan')},1400)}}UI.tasks();Save.soon()}}};
 /* ---------- 樹 ---------- */
 const Tree={fruit(o){const d=TREES[o.t];if(!d.fruit||!FMON[d.fruit].includes(Clock.m))return 0;const p=S.trees[o.id];if(p){const a=(new Date(Clock.key())-new Date(p))/864e5;if(a<2)return 0}return 3},
