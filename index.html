@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-v="1.5.0">
+<html lang="zh-Hant" data-v="1.6.0">
 <head>
 <meta charset="utf-8">
 <title>慢慢島</title>
@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="慢慢島">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#7cc0ea">
-<link rel="stylesheet" href="ui.css?v=1.5.0">
+<link rel="stylesheet" href="ui.css?v=1.6.0">
 </head>
 <body data-m="title">
 <canvas id="gl" aria-label="慢慢島的畫面"></canvas>
@@ -41,6 +41,7 @@
 <div id="farm" hidden><div id="fmsg"><p aria-live="polite"></p><button id="fgo" class="btn m" hidden></button></div><button id="fbook">筆記</button><button id="fok">完成</button><div id="flist"></div></div>
 <div id="pull" hidden><p aria-live="polite"></p><button>拔！</button></div>
 <div id="haul" hidden><div id="hbar"><i id="hfish"></i><b></b></div><p id="hmsg" aria-live="polite"></p><div id="hlamp"></div><button id="hbtn"><i id="hring"></i><span>拉！</span></button></div>
+<div id="cook" hidden><div id="ckb"><canvas id="ckc" aria-label="廚房"></canvas><div id="ckh"><b id="ckt"></b></div><div id="ckl" hidden><i id="ckf"></i><i id="ckz"></i><i id="ckn"></i></div><p id="ckm" aria-live="polite"></p><div id="ckp"></div><button id="ckg" class="btn m" hidden>起鍋</button><button id="ckx" aria-label="不煮了">×</button><div id="ckr" hidden></div></div></div>
 <div id="ftag" hidden></div><div id="ftool" hidden></div><div id="fcard" hidden></div>
 <div id="dlg" hidden><div id="opts"></div><div id="bw"><img id="face" alt=""><div id="bub"><b id="who"></b><p id="tx"></p><i id="nx"></i></div></div></div>
 <div id="catch" hidden><div id="card"><i id="cic"></i><p id="ccry"></p><p id="ccm"></p><div id="cinfo"></div><b id="cnew">圖鑑新紀錄</b></div></div>
@@ -57,36 +58,39 @@
 <div id="pic" hidden><div><img id="picim" alt="剛剛拍的照片"><p id="pictx"></p><div class="row"><button class="btn m" id="picsave">存起來</button><button class="btn" id="picagain">再拍一張</button><button class="btn o" id="picok">好了</button></div></div></div>
 <div id="make" hidden></div>
 <div id="wipe"></div>
-<script src="atlas.js?v=1.5.0"></script>
-<script src="faces.js?v=1.5.0"></script>
-<script src="gl.js?v=1.5.0"></script>
-<script src="world.js?v=1.5.0"></script>
-<script src="data.js?v=1.5.0"></script>
-<script src="snd.js?v=1.5.0"></script>
-<script src="link.js?v=1.5.0"></script>
-<script src="actors.js?v=1.5.0"></script>
-<script src="play.js?v=1.5.0"></script>
-<script src="pals.js?v=1.5.0"></script>
-<script src="rooms.js?v=1.5.0"></script>
-<script src="folk.js?v=1.5.0"></script>
-<script src="garden.js?v=1.5.0"></script>
-<script src="farm.js?v=1.5.0"></script>
-<script src="stall.js?v=1.5.0"></script>
-<script src="pull.js?v=1.5.0"></script>
-<script src="make.js?v=1.5.0"></script>
-<script src="talk1.js?v=1.5.0"></script>
-<script src="talk2.js?v=1.5.0"></script>
-<script src="talk3.js?v=1.5.0"></script>
-<script src="talk4.js?v=1.5.0"></script>
-<script src="talk.js?v=1.5.0"></script>
-<script src="ui.js?v=1.5.0"></script>
-<script src="photo.js?v=1.5.0"></script>
-<script src="move.js?v=1.5.0"></script>
-<script src="party.js?v=1.5.0"></script>
-<script src="visit.js?v=1.5.0"></script>
-<script src="gift.js?v=1.5.0"></script>
-<script src="wear.js?v=1.5.0"></script>
-<script src="tailor.js?v=1.5.0"></script>
-<script src="main.js?v=1.5.0"></script>
+<script src="atlas.js?v=1.6.0"></script>
+<script src="faces.js?v=1.6.0"></script>
+<script src="gl.js?v=1.6.0"></script>
+<script src="world.js?v=1.6.0"></script>
+<script src="data.js?v=1.6.0"></script>
+<script src="snd.js?v=1.6.0"></script>
+<script src="link.js?v=1.6.0"></script>
+<script src="actors.js?v=1.6.0"></script>
+<script src="play.js?v=1.6.0"></script>
+<script src="pals.js?v=1.6.0"></script>
+<script src="rooms.js?v=1.6.0"></script>
+<script src="folk.js?v=1.6.0"></script>
+<script src="garden.js?v=1.6.0"></script>
+<script src="farm.js?v=1.6.0"></script>
+<script src="stall.js?v=1.6.0"></script>
+<script src="pull.js?v=1.6.0"></script>
+<script src="make.js?v=1.6.0"></script>
+<script src="talk1.js?v=1.6.0"></script>
+<script src="talk2.js?v=1.6.0"></script>
+<script src="talk3.js?v=1.6.0"></script>
+<script src="talk4.js?v=1.6.0"></script>
+<script src="talk.js?v=1.6.0"></script>
+<script src="ui.js?v=1.6.0"></script>
+<script src="photo.js?v=1.6.0"></script>
+<script src="move.js?v=1.6.0"></script>
+<script src="party.js?v=1.6.0"></script>
+<script src="visit.js?v=1.6.0"></script>
+<script src="gift.js?v=1.6.0"></script>
+<script src="wear.js?v=1.6.0"></script>
+<script src="tailor.js?v=1.6.0"></script>
+<script src="cook.js?v=1.6.0"></script>
+<script src="dine.js?v=1.6.0"></script>
+<script src="table.js?v=1.6.0"></script>
+<script src="main.js?v=1.6.0"></script>
 </body>
 </html>

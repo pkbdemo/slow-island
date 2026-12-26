@@ -75,13 +75,13 @@ function tick(dt){T+=dt;GL.V.t=T%6283;const m=Mode.m;
   if(m=='walk'||m=='net'||m=='fish'||m=='sit'){if(m=='walk')input(dt);else P.vx=P.vy=0}
   P.step(dt,.3);P.pep=Math.max(0,(P.pep||0)-dt);P.swell=Math.max(0,(P.swell||0)-dt);P.wide=1;
   if(P.mv>.5){const s=Math.floor(P.ph/Math.PI);if(s!=P.fs){P.fs=s;const sand=!GL.V.ind&&Map2.grass(P.x,P.y)<0,dk=GL.V.ind||onDeck(P.x,P.y)||Map2.plaza(P.x,P.y)>0;Snd.fx(dk?'step2':sand?'step1':'step0');if((P.real||0)>4.2&&!GL.V.ind)Fx.puff(P.x,P.y,2,sand?[.96,.9,.74]:[.85,.88,.66]);if(sand&&!onDeck(P.x,P.y))Fx.add({f:'disc',x:P.x+(s%2?.09:-.09),y:P.y,z:.01,h:.13,flat:1,life:6,a:.18,tint:[.45,.33,.2],fo:.4})}}
-  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind){Room.step(dt);if(Party.role=='host'&&Party.g.size)Fishes.step(dt)}else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Haul.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);Pull.step(dt);Stall.step(dt);Tailor.step(dt);Wear.step(dt);if(Party.role)Gift.step();if(m=='walk')Act.step();
+  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind){Room.step(dt);if(Party.role=='host'&&Party.g.size)Fishes.step(dt)}else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Haul.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);Pull.step(dt);Stall.step(dt);Tailor.step(dt);Wear.step(dt);Feast.step(dt);if(Party.role)Gift.step();if(m=='walk')Act.step();
   if(ind&&m!='deco'&&Cam.lock==null){Cam.x=lerp(Cam.x,Room.sx(),1-Math.exp(-dt*6));Cam.y=Room.cy;GL.V.cx=Cam.x;GL.V.cy=Cam.y;const z=Cam.z;Cam.z=1}else Cam.step(dt);
   if(m=='title'){const a=T*.05;Cam.lock={x:STC.x+Math.sin(a)*STC.w,y:STC.y+Math.cos(a*.8)*STC.h};if(Math.random()<dt*.85){const r=pick(Res.on);if(!r.hidden&&!r.emo){r.emote(pick(['heart','note','spark','note']),1.8);r.jump(.55)}}}
   if(T-envT>.5||envT>T){envT=T;envC=envAt(Clock.h,Sky.at(),SEASON(Clock.m))}const E=Object.assign({},envC,{dt});E.night=ind?E.night:E.night;
-  if(lost)return;GL.begin();if(ind)Room.draw(E);else drawIsland(E);
+  if(lost)return;if(Cook.on){Cook.step(dt);Snd.step(dt);Save.step(dt);return}GL.begin();if(ind)Room.draw(E);else drawIsland(E);
   if(m!='title'||S&&S.flags.intro==2){if(P.pep>0&&Math.random()<dt*2)Fx.add({f:'i_heart',x:P.x+rand(-.3,.3),y:P.y+.05,z:1.6,vz:.6,h:.18,life:.9,lit:.6,a:.8});P.draw(T);if(P.swell>0){const s=P.dir=='s'?(P.flip?.25:-.25):.28;if(P.dir!='b')GL.item({f:FR.dot,x:P.x+s,y:P.y,z:1.22,h:.34,ay:.5,ax:.5,tint:[1,.45,.42],a:.9,by:P.y+.05})}Rod.draw();Net.draw();Swarm.draw();Act.draw()}
-  Party.draw();Haul.draw();Fx.draw();Visit.step(dt);Visit.draw();
+  Feast.draw();Party.draw();Haul.draw();Fx.draw();Visit.step(dt);Visit.draw();
   GL.end(E);Snd.step(dt);Save.step(dt);hudT-=dt;if(hudT<=0&&S){hudT=5;if(m!='title'){UI.hud();Snd.auto();if(m=='walk'&&!ind&&Day.roll()){Day.apply();UI.toast('新的一天開始了','i_leaf',3000);UI.hud()}if(m=='walk')Story.daily()}}
   if(Save.stale&&!Party.role&&(m=='walk'||m=='title')&&Save.sync)Save.sync();
   if(m=='walk'&&S.flags.intro==2&&!S.flags.moved)UI.tip(matchMedia('(pointer:coarse)').matches?'按住畫面拖曳就能走路':'用方向鍵或滑鼠點地面走路');else if(m=='walk'&&S.flags.moved==1){UI.tip('');S.flags.moved=2}}
@@ -107,7 +107,7 @@ function guard(){const c=GL.cv;c.addEventListener('webglcontextlost',e=>{e.preve
   c.addEventListener('webglcontextrestored',async()=>{try{GL=mkGL(GL.V);await loadArt();GL.resize();lost=0}catch(e){console.error(e)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lost)setTimeout(()=>{if(lost)UI.toast('畫面睡著了。關掉再打開一次就好，進度都在。',null,9000)},4000)})}
 async function boot(){if(!GL){$('go').textContent='這個瀏覽器不支援 WebGL2';return}
-  readAtlas();guard();await loadArt();buildIsland();FL=Obj.filter(o=>o.k=='flower');festBuild();Party.init();Tailor.init();Res.boot();UI.init();Farm.init();Pull.init();Haul.init();GL.resize();bindInput();
+  readAtlas();guard();await loadArt();buildIsland();FL=Obj.filter(o=>o.k=='flower');festBuild();Party.init();Tailor.init();Res.boot();UI.init();Farm.init();Pull.init();Haul.init();Cook.init();GL.resize();bindInput();
   let old=Save.load();S=old||fresh();begin(S);Mode.set('title');stage(1);stageCam();P.x=36;P.y=60;last=performance.now();requestAnimationFrame(frame);
   const go=$('go');go.disabled=false;const vis=$('visit'),lab=()=>{const own=S.flags.intro==2,to=Party.to;go.textContent=to?'坐船去朋友的島':own?`繼續，${S.name}`:'上島';$('again').hidden=!own||!!to;$('movein').hidden=own||!!to;vis.hidden=!Link.ok;vis.textContent=!to?'去朋友的島':own?'回自己的島':'先上自己的島';$('sub').textContent=to?`往 ${code3(to)} 號港口`:Party.bad?'這個瀏覽器不能坐船，請用 Safari 或 Chrome 打開連結':'不急，慢慢來。'};lab();const t0=S.t||0,use=o=>{S=o;resetOut();begin(S);if(Mode.is('title'))stage(1)};Save.cloud().then(o=>{if(!o||!(S.flags.intro!=2||o.t>t0+3000))return;if(Mode.is('title')){use(o);lab();return}
     const w=setInterval(()=>{if(!Mode.is('walk'))return;clearInterval(w);UI.ask('你的 Claude 帳號裡有一份比較新的進度。要換成那一份嗎？',['換過去','用現在這份'],c=>{if(c)return;use(o);enterGame()})},500)});

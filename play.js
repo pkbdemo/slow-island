@@ -138,7 +138,7 @@ const Act={cur:null,find(){if(!Mode.is('walk'))return null;if(GL.V.ind)return Ro
       else if(o.k=='board'&&q<1.6)ad(q,.8,{icon:'i_book',label:'公告欄',o,z:2,go:()=>UI.board()});
       else if(o.k=='mailbox'&&q<1.3)ad(q,1.2,{icon:'i_letter',label:'看信箱',o,z:1.6,go:()=>Mail.open()});
       else if((o.k=='bench'||o.sit)&&q<1.35)ad(q,.4,{icon:'n_rattan',label:'坐一下',o,z:1.3,go:()=>sit(o)});
-      else if(o.k=='furn'&&q<1.5)ad(q,.2,{icon:o.f,label:'看看',o,z:o.H+.1,go:()=>useFurn(o)});
+      else if(o.k=='furn'&&q<1.5)ad(q,.2,{icon:o.f,label:furnLabel(o),o,z:o.H+.1,go:()=>useFurn(o)});
       else if(o.k=='banyan'&&q<2.3)ad(q,-.4,{icon:'i_leaf',label:'大榕樹',o:Object.assign(o.at||(o.at={}),{x:P.x,y:P.y}),z:2.6,go:()=>banyan()});
       else if(o.k=='port'&&q<1.7)ad(q,.8,{icon:'h_boat',label:'港口',o,z:2.75,go:()=>Party.sheet()});
       else if(o.k=='well'&&q<1.6)ad(q,.2,{icon:'i_coin',label:'許願',o,z:2.1,go:()=>wish(o)})}
@@ -163,7 +163,7 @@ function wish(o){if(S.money<10){UI.toast('身上沒有零錢','i_coin');return}c
 function banyan(){const F={xmas:'大榕樹掛滿了燈泡，最上面那顆星星歪歪的。據說是阿鱗挖洞挖到樹頂，順手放上去的。',newyear:'大榕樹下有人用粉筆寫了「去年辛苦了」。',lunar:'大榕樹綁上了紅布條。風一吹，像在跟大家拱手拜年。',lantern:'樹枝上掛著一盞盞燈籠，每一盞後面都有一個謎語。',moon:'樹下留了一地的柚子皮。',_:'氣根垂下來，像一個很老很老的簾子。大家說，它比這座島還老。'};UI.note(F[festival()]||F._)}
 /* ---------- 家具：室內外共用 ---------- */
 function outAdd(q){const I=IT[q.id],o=put({k:'furn',id:q.id,f:I.f,x:q.x,y:q.y,H:I.h,bw:I.w*.86,bd:I.d*.7,sh:1,flip:q.flip,sit:I.sit,q});return o}
-function useFurn(o){const I=IT[o.id];o.shk=.25;Snd.fx('soft');if(I.co){UI.note(`【${BIG[I.co].n}】${o.q&&o.q.t||'兩個人一起拉上來的。'}`);return}if(I.look){UI.menu('look');return}if(I.on&&Furn[I.on]){Furn[I.on](o,I);return}if(I.sit){sit(o);return}UI.note(I.say)}
+function useFurn(o){const I=IT[o.id];if(HOB.includes(o.id)){Cook.open();return}if(Feast.can(o)){Feast.open(o);return}o.shk=.25;Snd.fx('soft');if(I.co){UI.note(`【${BIG[I.co].n}】${o.q&&o.q.t||'兩個人一起拉上來的。'}`);return}if(I.look){UI.menu('look');return}if(I.on&&Furn[I.on]){Furn[I.on](o,I);return}if(I.sit){sit(o);return}UI.note(I.say)}
 const Furn={tv(o,I){o.q.off=!o.q.off;Snd.fx('tick');UI.note(o.q.off?'關掉了。安靜得剛剛好。':I.say)},record(o,I){Snd.next();UI.note(I.say)},piano(o,I){Snd.riff('piano');UI.note(I.say)},guitar(o,I){Snd.riff('guitar');UI.note(I.say)},
   gacha(o){if(S.money<100){UI.note('投幣孔寫著「一次 100 貝幣」。身上不夠。');return}UI.ask('投 100 貝幣，轉一次？',['轉！','下次吧'],c=>{if(c)return;coin(-100);Snd.fx('gacha');setTimeout(()=>{const L=Object.keys(SHELLS).concat(Object.keys(FOOD),Object.keys(FRUIT),['ammo','shard']),g=Math.random()<.08?pick(Object.keys(FURN).filter(i=>!FURN[i].fest)):pick(L);if(IT[g].k=='furn')S.store[g]=(S.store[g]||0)+1;else Bag.add(g);UI.toast(IT[g].k=='furn'?`大獎！「${IT[g].n}」送到收納櫃了`:`扭到了${IT[g].n}`,IT[g].f,3000);Snd.fx(IT[g].k=='furn'?'fan':'get')},900)})}};
 /* ---------- 存檔 ---------- */
