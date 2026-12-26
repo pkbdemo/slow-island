@@ -10,8 +10,8 @@ const Joy={id:null,x:0,y:0,dx:0,dy:0,on:false,end(){this.id=null;this.on=false;t
 const Keys={};
 function input(dt){let x=0,y=0,run=false;if(Keys.arrowleft||Keys.a)x--;if(Keys.arrowright||Keys.d)x++;if(Keys.arrowup||Keys.w)y--;if(Keys.arrowdown||Keys.s)y++;run=!!Keys.shift;
   if(Joy.on){const d=hyp(Joy.dx,Joy.dy);if(d>9){x=Joy.dx/d;y=Joy.dy/d;const k=clamp((d-9)/34,.28,1);x*=k;y*=k;run=d>62}}
-  const l=hyp(x,y);if(l>.05){P.path=null;P.then=null;const s=(run?4.9:3.15)*Math.min(1,l)*(P.pep>0?1.12:1);P.vx=x/l*s;P.vy=y/l*s*.96;S.flags.moved=1}
-  else if(P.path){P.spd=P.far>9?4.9:3.3;P.follow(dt)}else P.vx=P.vy=0}
+  const l=hyp(x,y);if(l>.05){P.path=null;P.then=null;const s=(run?4.9:3.15)*Math.min(1,l)*(P.pep>0?1.12:1)*Tum.k();P.vx=x/l*s;P.vy=y/l*s*.96;S.flags.moved=1}
+  else if(P.path){P.spd=(P.far>9?4.9:3.3)*Tum.k();P.follow(dt)}else P.vx=P.vy=0}
 function tapWorld(px,py){if(!Mode.is('walk'))return;const V=GL.V;
   // 先看有沒有點到居民、蟲、魚、東西
   const hit=(x,y,h,w)=>{const p=GL.project(x,y,0),U=V.U*p.k;return px>p.x-w*U&&px<p.x+w*U&&py>p.y-h*U-10&&py<p.y+14};let best=null;const cand=(o,x,y,h,w,r)=>{if(hit(x,y,h,w)&&(!best||y>best.y))best={o,x,y,r}};
@@ -75,14 +75,14 @@ function tick(dt){T+=dt;GL.V.t=T%6283;const m=Mode.m;
   if(m=='walk'||m=='net'||m=='fish'||m=='sit'){if(m=='walk')input(dt);else P.vx=P.vy=0}
   P.step(dt,.3);P.pep=Math.max(0,(P.pep||0)-dt);P.swell=Math.max(0,(P.swell||0)-dt);P.wide=1;
   if(P.mv>.5){const s=Math.floor(P.ph/Math.PI);if(s!=P.fs){P.fs=s;const sand=!GL.V.ind&&Map2.grass(P.x,P.y)<0,dk=GL.V.ind||onDeck(P.x,P.y)||Map2.plaza(P.x,P.y)>0;Snd.fx(dk?'step2':sand?'step1':'step0');if((P.real||0)>4.2&&!GL.V.ind)Fx.puff(P.x,P.y,2,sand?[.96,.9,.74]:[.85,.88,.66]);if(sand&&!onDeck(P.x,P.y))Fx.add({f:'disc',x:P.x+(s%2?.09:-.09),y:P.y,z:.01,h:.13,flat:1,life:6,a:.18,tint:[.45,.33,.2],fo:.4})}}
-  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind){Room.step(dt);if(Party.role=='host'&&Party.g.size)Fishes.step(dt)}else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Haul.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);Pull.step(dt);Stall.step(dt);Tailor.step(dt);Wear.step(dt);Feast.step(dt);Goal.step(dt);if(Party.role)Gift.step();if(m=='walk')Act.step();
+  const ind=GL.V.ind;if(m!='deco'&&m!='letter')Res.step(dt);Fx.step(dt);Drops.step(dt);if(ind){Room.step(dt);if(Party.role=='host'&&Party.g.size)Fishes.step(dt)}else{Bugs.step(dt);Fishes.step(dt);Swarm.step(dt)}Rod.step(dt);Haul.step(dt);Net.step(dt);Beam.step(dt);Party.step(dt);Farm.step(dt);Pull.step(dt);Stall.step(dt);Tailor.step(dt);Wear.step(dt);Feast.step(dt);Goal.step(dt);Pets.step(dt);MapV.step(dt);Tum.step(dt);if(Party.role)Gift.step();if(m=='walk')Act.step();
   if(ind&&m!='deco'&&Cam.lock==null){Cam.x=lerp(Cam.x,Room.sx(),1-Math.exp(-dt*6));Cam.y=Room.cy;GL.V.cx=Cam.x;GL.V.cy=Cam.y;const z=Cam.z;Cam.z=1}else Cam.step(dt);
   if(m=='title'){const a=T*.05;Cam.lock={x:STC.x+Math.sin(a)*STC.w,y:STC.y+Math.cos(a*.8)*STC.h};if(Math.random()<dt*.85){const r=pick(Res.on);if(!r.hidden&&!r.emo){r.emote(pick(['heart','note','spark','note']),1.8);r.jump(.55)}}}
   if(T-envT>.5||envT>T){envT=T;envC=envAt(Clock.h,Sky.at(),SEASON(Clock.m))}const E=Object.assign({},envC,{dt});E.night=ind?E.night:E.night;
   if(lost)return;if(Cook.on){Cook.step(dt);Snd.step(dt);Save.step(dt);return}GL.begin();if(ind)Room.draw(E);else drawIsland(E);
   if(m!='title'||S&&S.flags.intro==2){if(P.pep>0&&Math.random()<dt*2)Fx.add({f:'i_heart',x:P.x+rand(-.3,.3),y:P.y+.05,z:1.6,vz:.6,h:.18,life:.9,lit:.6,a:.8});P.draw(T);if(P.swell>0){const s=P.dir=='s'?(P.flip?.25:-.25):.28;if(P.dir!='b')GL.item({f:FR.dot,x:P.x+s,y:P.y,z:1.22,h:.34,ay:.5,ax:.5,tint:[1,.45,.42],a:.9,by:P.y+.05})}Rod.draw();Net.draw();Swarm.draw();Act.draw();if(!ind)Goal.draw()}
-  Feast.draw();Party.draw();Haul.draw();Fx.draw();Visit.step(dt);Visit.draw();
-  GL.end(E);Snd.step(dt);Save.step(dt);hudT-=dt;if(hudT<=0&&S){hudT=5;if(m!='title'){UI.hud();Snd.auto();if(m=='walk'&&!ind&&Day.roll()){Day.apply();UI.toast('新的一天開始了','i_leaf',3000);UI.hud()}if(m=='walk')Story.daily()}}
+  Feast.draw();Pets.draw();Party.draw();Haul.draw();Fx.draw();Visit.step(dt);Visit.draw();
+  GL.end(E);Snd.step(dt);Save.step(dt);hudT-=dt;if(hudT<=0&&S){hudT=5;if(m!='title'){UI.hud();Snd.auto();if(m=='walk'&&!ind&&Day.roll()){Day.apply();Pets.morning();UI.toast('新的一天開始了','i_leaf',3000);UI.hud()}if(m=='walk')Story.daily()}}
   if(Save.stale&&!Party.role&&(m=='walk'||m=='title')&&Save.sync)Save.sync();
   if(m=='walk'&&S.flags.intro==2&&!S.flags.moved)UI.tip(matchMedia('(pointer:coarse)').matches?'按住畫面拖曳就能走路':'用方向鍵或滑鼠點地面走路');else if(m=='walk'&&S.flags.moved==1){UI.tip('');S.flags.moved=2}}
 /* ---------- 開場 ---------- */
@@ -99,7 +99,7 @@ async function intro(){Mode.set('cut');P.x=36;P.y=59.6;P.dir='f';Cam.lock={x:36,
 /* 把圖送進顯示卡。手機切到別的 App 再回來，顯示卡可能已經被清空，那時會重跑一次 */
 async function loadArt(){
   Run.reset();
-  const spr=(async()=>{const P_=ATLAS.pages;GL.texArr('spr',2048,P_.filter(p=>p[3]==null).length);const mine=Wear.pages(S||Save.load()),need=P_.map((p,i)=>i).filter(i=>!'fix'.includes(P_[i][1])||mine.includes(i)),rest=P_.map((p,i)=>i).filter(i=>!need.includes(i));LAY.length=0;LD.all=need.length+TILES.length+2;const put_=async i=>GL.layer('spr',P_[i][3]==null?i:P_[i][3],await imgOf('art/'+P_[i][0]),true,P_[i][4]||0);await Promise.all(need.map(put_));GL.mips('spr');for(const i of need)LAY[i]=1;Promise.all(rest.map(put_)).then(()=>{GL.mips('spr');for(const i of rest)LAY[i]=1})})();
+  const spr=(async()=>{const P_=ATLAS.pages;GL.texArr('spr',2048,6);const mine=Wear.pages(S||Save.load()),need=P_.map((p,i)=>i).filter(i=>!'fix'.includes(P_[i][1])||mine.includes(i)),rest=P_.map((p,i)=>i).filter(i=>!need.includes(i));LAY.length=0;LD.all=need.length+TILES.length+2;const put_=async i=>GL.layer('spr',P_[i][3]==null?i:P_[i][3],await imgOf('art/'+P_[i][0]),true,P_[i][4]||0);await Promise.all(need.map(put_));GL.mips('spr');for(const i of need)LAY[i]=1;Promise.all(rest.map(put_)).then(()=>{GL.mips('spr');for(const i of rest)LAY[i]=1})})();
   GL.texArr('tile',512,16,true);const wh=document.createElement('canvas');wh.width=wh.height=512;const wx=wh.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,512,512);GL.layer('tile',13,wh);const tl=TILES.map((t,i)=>imgOf('art/x_'+t+'.webp').catch(()=>wh).then(b=>GL.layer('tile',i,b)));
   const[mp,nz]=await Promise.all([imgOf('art/map.webp'),imgOf('art/noise.webp'),spr,Promise.all(tl.slice(0,6)),document.fonts.load('20px Isle','慢島').catch(()=>0),document.fonts.load('20px IsleT','慢島').catch(()=>0)]);GL.mips('tile');Promise.all(tl).then(()=>GL.mips('tile'));
   Map2.load(mp);GL.tex2('noise',0,0,nz,{repeat:1,mip:1})}
@@ -125,6 +125,6 @@ const STAGE={spoonbill:[33.05,33.3],buffalo:[34.95,33.3],bear:[37.4,33.3],monkey
 function stage(on){for(const r of Res.on){if(!on){r.hold=0;continue}const p=STAGE[r.id];r.stop();r.hidden=!Res.here(r);r.asleep=r.nap=false;r.ghost=0;r.lift=0;r.hold=1;r.x=p[0];r.y=p[1];r.dir='f';r.emo=null}}
 function resetOut(){for(const o of Obj.filter(o=>o.k=='furn'||o.q))unput(o)}
 function begin(s){if(!Party.away)Gift.fix(s);Drops.a=[];for(const[i,x,y,c]of s.ground||[])if(IT[i])Drops.add(i,x,y,{keep:1,coin:c||undefined,h:i=='coin'?.42:.55});Wear.fix(s);Wear.put(P,Wear.q(s));P.hat=0;if(!Party.away&&s.flags.intro==2&&!s.flags.tlr){s.flags.tlr=1;clearSpot(s,TLX-.5,TLY,3.6,1.3)}for(const q of s.out)outAdd(q);Garden.build();Stall.build();Nav.build();Res.scatter();if(s.flags.intro==2){Day.roll();Day.apply()}}
-async function enterGame(){if(GL.V.ind)Room.leave();Cam.zoom=1;stage(0);Res.scatter();if(S.flags.intro!=2){S.day.key='';Day.roll();Day.apply();await intro();return}Day.roll();Day.apply();P.x=S.px||24.2;P.y=S.py||44.6;if(!free(P.x,P.y,.28)){P.x=24.2;P.y=44.6}P.dir='f';Cam.snap();Mode.set('walk');UI.hud();Snd.auto();if(Mail.list().length)setTimeout(()=>UI.toast('信箱裡有信','i_letter',3000),1600);Story.daily();Party.again()}
+async function enterGame(){if(GL.V.ind)Room.leave();Cam.zoom=1;stage(0);Res.scatter();if(S.flags.intro!=2){S.day.key='';Day.roll();Day.apply();await intro();return}Day.roll();Day.apply();Pets.morning();P.x=S.px||24.2;P.y=S.py||44.6;if(!free(P.x,P.y,.28)){P.x=24.2;P.y=44.6}P.dir='f';Cam.snap();Mode.set('walk');UI.hud();Snd.auto();if(Mail.list().length)setTimeout(()=>UI.toast('信箱裡有信','i_letter',3000),1600);Story.daily();Party.again()}
 Save.wipe=function(){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.t')}catch(e){}if(this.doc)this.doc.delete().catch(()=>{});S=fresh();this.dirty=false;S.flags.intro=0;location.reload()};
 Mode.set('title');boot().catch(e=>{console.error(e);$('go').textContent='圖沒有載入，請重新整理'});

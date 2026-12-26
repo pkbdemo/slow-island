@@ -31,6 +31,7 @@ const GOALS=[
  {id:'bug',ch:0,i:'i_net',who:'pangolin',t:'捉到第 1 隻蟲',n:1,v:()=>S.tot.bug,at:()=>Where.bug(),how:'走慢一點靠近，用跑的牠會先跑掉',say:'你、你走路很輕。我聽得出來。',c:200},
  {id:'donate',ch:0,i:'i_book',who:'pangolin',t:'捐 1 樣東西給生態館',n:1,v:()=>nKeys(S.don),at:()=>Where.mus(),how:'跟阿鱗說「我想捐東西」。魚、蟲、挖到的老東西都可以',say:'第一格亮了。後面還有很多格，不、不急。',c:200},
  {id:'sell',ch:0,i:'i_coin',who:'monkey',t:'到柑仔店賣 1 樣東西',n:1,v:()=>gc('sell'),at:()=>Where.door('shop'),how:'進去按「賣東西」。魚、蟲、貝殼、菜都收',say:'成交！以後東西都拿來，我算你市價啦！',c:150},
+ {id:'tum',ch:0,i:'i_rice',who:'bear',t:'吃 1 樣東西，把肚子填飽一點',n:1,v:()=>gc('eat'),at:()=>Where.tree()||Where.door('shop'),how:'點左上角的碗，選一樣來吃',say:'……有吃就好。慢慢吃。',c:100},
  {id:'deco',ch:0,i:'n_shelf',who:'magpie',t:'在家裡或院子擺 1 件家具',n:1,v:()=>gc('deco'),at:()=>Where.door('home'),how:'按右邊的「布置」，從收納櫃挑一件出來',say:'這樣就像有人住了！',c:200},
  {id:'field',ch:1,i:'v_hoe',who:'buffalo',t:'跟里長伯借一塊田',n:1,v:()=>S.farm&&S.farm.ok?1:0,at:Where.farm,how:'走進田裡，按「種田」',say:'種下去，就只剩下等。等我很會。',c:150},
  {id:'sow',ch:1,i:'m_sprout',who:'buffalo',t:'種 4 塊菜',n:4,v:()=>S.farm&&S.farm.ok?Math.max(S.farm.tot||0,Farm.sum().n):0,at:Where.farm,how:'選一種菜，手指按住滑過去。小白菜最快',say:'很好。它們現在開始，跟你一樣住在這裡。',c:150},
@@ -41,6 +42,7 @@ const GOALS=[
  {id:'gift',ch:2,i:'i_gift',who:'deer',t:'送居民 1 份禮物',n:1,v:()=>S.tot.gift,at:()=>Where.res(i=>met(i)&&!S.day.gift[i]),how:'跟他說話，選「送你一個東西」。送對了他會記得',say:'收到禮物的人，會把那一天記得很久。',c:200},
  {id:'quest',ch:2,i:'e_bang',who:'magpie',t:'幫居民完成 1 件委託',n:1,v:()=>S.tot.quest,ok:()=>Object.values(S.day.q||{}).some(q=>!q.done)||S.tot.quest>0,at:()=>{const q=S.day.q||{};return Where.res(i=>q[i]&&!q[i].done&&(!q[i].on||Quest.ready(i)))||Where.res(i=>q[i]&&!q[i].done)},how:'頭上有驚嘆號的人，有事想拜託你',say:'他剛剛跟全島說你很可靠！是我幫他說的！',c:250},
  {id:'flower',ch:2,i:'m_seed',who:'deer',t:'種下 1 株花或 1 棵樹',n:1,v:()=>S.garden.length?1:gc('plant'),at:()=>Where.one('deer')||{x:24.2,y:46,o:{x:24.2,y:46},z:1},how:'跟朵朵說「我想買種子」。打開背包，選種子，按「種下去」',say:'它剛剛跟我說，它喜歡這個位置。',c:200},
+ {id:'pet',ch:2,i:'p_box',who:'buffalo',t:'帶 1 隻貓或狗回家',n:1,v:()=>nKeys(S.pet),ok:()=>!!Pets.box||nKeys(S.pet)>0,at:()=>Pets.box?{x:Pets.box.x,y:Pets.box.y+.8,o:Pets.box,z:1.6}:Where.door('home'),how:'家門口的紙箱裡，有小傢伙在等人',say:'登記好了。從今天起，牠是本里的里民。',c:300},
  {id:'pal',ch:2,i:'e_heart',who:'bear',t:'和 1 個居民變成朋友',n:1,v:()=>friends(2),at:()=>Where.res(i=>met(i)&&!S.day.talk[i])||Where.res(met),how:'每天聊聊天、送禮物、幫一點忙，慢慢就熟了',say:'……朋友就是，不用想要說什麼。',c:400},
  {id:'fruit',ch:2,i:'c_orange',who:'bear',t:'搖樹，撿 6 顆水果',n:6,v:()=>S.tot.fruit,at:()=>Where.tree()||Where.drop(d=>IT[d.id].k=='fruit'),how:'走到有水果的樹旁邊，搖一搖',say:'水果可以吃，可以送人，也可以煮。',c:150},
  {id:'white',ch:3,i:'i_spool',who:'white',t:'認識裁縫阿繡',n:1,v:()=>met('white')?1:0,ok:()=>Tailor.awake(),at:Where.tailor,how:'拱形路燈那條路旁邊的裁縫車。早上七點到晚上十點',say:'肩膀寬一點點，記下來了。',c:150},
@@ -76,6 +78,8 @@ const Goal={cur:null,t:0,bad:0,pos:null,
     let k=0,c=0;for(const G of GOALS)if(G.v()>=G.n){g.d[G.id]=1;k++;c+=Math.round(G.c*.4)}g.n=k;g.new=1;
     if(k>2){coin(c);setTimeout(()=>{const n=this.pick();Farm.card('magpie','我幫你排了一張清單！',`前面 ${k} 件你早就做過了，補你 ${c.toLocaleString()} 貝幣。${n?`接下來：${n.t}`:''}`,[],9,n?['帶我去',()=>this.go()]:null)},900)}
     else setTimeout(()=>{const n=this.pick();if(n)Farm.card('magpie','一次做一件就好！',`左上角會寫現在要做什麼。第一件：${n.t}。`,[],9,['帶我去',()=>this.go()])},2600);Save.soon()},
+  /* 收過哪幾章的家具。後來才加進舊章節的目標，做完不會再送一次 */
+  cg(){const g=this.g;if(!g.cg){g.cg={};CHAP.forEach((n,c)=>{const L=GOALS.filter(G=>G.ch==c&&!['tum','pet'].includes(G.id)&&!g.d[G.id]);if(!L.length)g.cg[c]=1})}return g.cg},
   has(G){return G&&!G.long&&!this.g.d[G.id]&&this.open(G)&&!!G.at()},
   /* 現在的目標。換了就黏著，不會一下這個一下那個 */
   pick(){const g=this.g;if(this.cur&&!this.cur.long&&!g.d[this.cur.id]&&!g.s[this.cur.id]&&this.bad<8){const G=this.cur;if(this.has(G)){this.bad=0;return G}this.bad++;return G}
@@ -87,17 +91,17 @@ const Goal={cur:null,t:0,bad:0,pos:null,
   prog(G){const v=Math.min(G.n,G.v()),f=G.fr||0;return[v-f,G.n-f]},
   chap(){const g=this.g;for(let c=0;c<CHAP.length;c++){const L=GOALS.filter(G=>G.ch==c),n=L.filter(G=>g.d[G.id]).length;if(n<L.length)return{c,n,L}}return null},
   /* 另外數的：賣、擺、澆水、拍照、種花 */
-  hit(i,n){const m=Me();if(!m.gl||!['sell','deco','water','photo','plant'].includes(i))return;m.gl.c[i]=(m.gl.c[i]||0)+n},
+  hit(i,n){const m=Me();if(!m.gl||!['sell','deco','water','photo','plant','eat'].includes(i))return;m.gl.c[i]=(m.gl.c[i]||0)+n},
   step(dt){this.t-=dt;if(this.t>0||!S||S.flags.intro!=2)return;this.t=.45;if(this.to&&!P.path&&(this.to.x==null||hyp(this.to.x-P.x,this.to.y-P.y)>4))this.to=null;if(Party.away){this.pos=null;Tasks.fill();return}if(!Mode.is('walk')){this.pos=null;return}
-    if(!S.gl){this.init();UI.tasks();return}Tasks.fill();
+    if(!S.gl){this.init();UI.tasks();return}this.cg();Tasks.fill();
     const c=this.cur,G=this.pick();if(G!=c||this.pg!=(G&&G.v()))UI.tasks();this.pg=G&&G.v();if(!G){this.pos=null;return}
     if(G.v()>=G.n&&$('fcard').hidden&&!P.pose){this.done(G);return}this.pos=GL.V.ind?null:G.at()},
-  done(G){const g=this.g;let c=0,k=0,gift=null,ch=G.ch,F=G;while(G&&G.v()>=G.n&&k<12){k++;c+=G.c;const was=G.long?null:this.chap();if(G.long){g.el=G.long.id;g.e=null;g.ln=(g.ln||0)+1;m_stamp(1)}else{g.d[G.id]=1;delete g.s[G.id]}g.n++;const L=was&&GOALS.filter(q=>q.ch==G.ch);if(L&&L.every(q=>g.d[q.id])){gift=CGIFT[G.ch];ch=G.ch;S.store[gift]=(S.store[gift]||0)+1}this.cur=null;G=this.pick();if(G&&G.long)break}
+  done(G){const g=this.g;let c=0,k=0,gift=null,ch=G.ch,F=G;while(G&&G.v()>=G.n&&k<12){k++;c+=G.c;const was=G.long?null:this.chap();if(G.long){g.el=G.long.id;g.e=null;g.ln=(g.ln||0)+1;m_stamp(1)}else{g.d[G.id]=1;delete g.s[G.id]}g.n++;const L=was&&GOALS.filter(q=>q.ch==G.ch);if(L&&L.every(q=>g.d[q.id])&&!this.cg()[G.ch]){g.cg[G.ch]=1;gift=CGIFT[G.ch];ch=G.ch;S.store[gift]=(S.store[gift]||0)+1}this.cur=null;G=this.pick();if(G&&G.long)break}
     coin(c);Snd.fx('fan');Fx.spark(P.x,P.y,2.2,14);P.emote('spark',1.6);const n=this.pick();UI.tasks();const b=$('tasks').querySelector('.gl');if(b)b.classList.add('pop');
     const say=F.say?`「${F.say}」`:'';Farm.card(F.who||null,gift?`第 ${ch+1} 章「${CHAP[ch]}」完成！`:k>1?`一次完成 ${k} 件！`:`完成：${F.t}`,`${say}+${c.toLocaleString()} 貝幣${gift?`，還有「${FURN[gift].n}」，放進收納櫃了`:''}。${n?`接下來：${n.t}`:''}`,gift?['n_'+gift]:F.who?[]:[n?n.i:'i_star'],gift?11:8.5,n?['帶我去',()=>this.go()]:null);Save.soon()},
   skip(){const G=this.cur,g=this.g;if(!G)return;if(G.long){g.es=g.es||{};g.es[G.long.id]=S.day.key;g.el=G.long.id;g.e=null}else g.s[G.id]=Date.now();this.cur=null;this.pick();Save.soon();UI.tasks()},
   /* 帶我去：自己走過去，到了告訴你怎麼做 */
-  async go(G=this.cur,k=0){if(!G||Party.away)return;if(Mode.is('sheet'))UI.close();if(Mode.is('sit'))stand();if(!Mode.is('walk'))return;let a=G.at();if(!a){UI.toast('現在找不到，晚一點再來看看',G.i);return}
+  async go(G=this.cur,k=0){if(!G||Party.away&&!G.free)return;if(MapV.on)MapV.close();if(Mode.is('sheet'))UI.close();if(Mode.is('sit'))stand();if(!Mode.is('walk'))return;let a=G.at();if(!a){UI.toast('現在找不到，晚一點再來看看',G.i);return}
     const tell=()=>UI.toast(G.how,G.i,4200);if(GL.V.ind){if(a.room&&a.room==Room.id){tell();return}await exitRoom();if(!Mode.is('walk')||GL.V.ind)return;a=G.at();if(!a)return}
     this.to=a.o;let x=a.x,y=a.y;const d=hyp(x-P.x,y-P.y);if(a.r&&d>a.r){x+=(P.x-x)/d*a.r;y+=(P.y-y)/d*a.r}if(a.o&&a.o.R&&!a.o.ghost){a.o.stop();a.o.wait=Math.max(a.o.wait||0,d/3+7)}
     const end=()=>{const b=k<5&&G.at();if(b&&b.o&&b.o.x!=null&&hyp(b.o.x-P.x,b.o.y-P.y)>(b.r||1.05)+.65){this.go(G,k+1);return}if(a.o&&a.o.x!=null)P.lookAt(a.o);tell()};P.far=20;if(!k)Snd.fx('pick');if(d<1.1){end();return}if(!P.go(x,y,end)){const n=Nav.near(x,y);if(n)P.go(n[0]+.5,n[1]+.5,end);else tell()}if(P.path&&P.path.length){const e=P.path[P.path.length-1];Fx.ring(e[0],e[1],.6,.8)}},
@@ -113,7 +117,7 @@ const Goal={cur:null,t:0,bad:0,pos:null,
     const k=g.k&&g.k.d==S.day.key?g.k.n:0,m=5-k%5;b.append(el('p','sec',`隨手的小事（做完一件補一件，今天 ${k} 件，再 ${m} 件有紅包）`));for(const t of S.day.tasks){const l=el('div','li');l.append(ic(t.done?'i_star':'i_leaf',30));const q=el('span');q.append(el('b','',Tasks.txt(t)));l.append(q,el('span','p',t.done?'完成':`${Math.min(t.c,Tasks.n(t))}/${Tasks.n(t)}`));if(!t.done){l.style.cursor='pointer';l.onclick=()=>this.go(Tasks.goal(t))}b.append(l)}
     b.append(el('p','sec','集點卡（一件小事 1 點，9 點換一件家具）'));b.append(this.stamps())},
   stamps(){const s=el('div','stamps');for(let i=0;i<9;i++){const k=el('i',i<S.stamps?'y':'');if(i<S.stamps)k.append(ic('i_star',28));s.append(k)}return s}};
-const WAIT={crop:'等菜熟',stall:'收成 12 塊之後，田邊會多一個菜攤',cook:'阿墩會寄一封信來，留意信箱',feast:'先煮好一道菜',dish:'等你家有爐子',radi:'冬天才種得到蘿蔔',white:'早上七點到晚上十點',cloth:'阿繡早上七點到晚上十點在',cotton:'先借一塊田',quest:'明天會有新的委託'};
+const WAIT={pet:'住滿兩天，家門口會多一個紙箱',crop:'等菜熟',stall:'收成 12 塊之後，田邊會多一個菜攤',cook:'阿墩會寄一封信來，留意信箱',feast:'先煮好一道菜',dish:'等你家有爐子',radi:'冬天才種得到蘿蔔',white:'早上七點到晚上十點',cloth:'阿繡早上七點到晚上十點在',cotton:'先借一塊田',quest:'明天會有新的委託'};
 /* 集點 */
 function m_stamp(n){const m=Me();m.stamps+=n;if(m.stamps<9)return;m.stamps-=9;m.cards++;const g=pick(Object.keys(FURN).filter(x=>!FURN[x].fest));m.store[g]=(m.store[g]||0)+1;setTimeout(()=>{UI.toast(`集點卡滿了！換到「${FURN[g].n}」，放進家裡的收納櫃了`,'i_gift',4200);Snd.fx('fan')},1500)}
 /* ---------- 隨手的小事 ---------- */

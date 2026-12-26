@@ -16,7 +16,7 @@ const Talk={r:null,skip:false,
         else if(Story.wants(id)){await Story.ep(t)}
         else{const fest=festival(),fk=fest&&fest+new Date(Clock.now()).getFullYear()+id;
           if(fest&&L.hi[fest]&&!S.flags[fk]){S.flags[fk]=1;await t.say(pick(L.hi[fest]),'y');await this.festGift(t,fest)}else await t.say(this.hello(L,r));
-          await Wear.present(t)||await Cook.present(t);await this.menu(t,q)}}}
+          await Pets.word(t);await Wear.present(t)||await Cook.present(t);await this.menu(t,q)}}}
     catch(e){if(e!=='bye')console.error(e)}
     this.end(r)},
   hello(L,r){const w=Farm.word(r.id);if(w)return w;const h=Clock.h,k=Sky.at()=='rain'&&Math.random()<.6?'rain':h>=5&&h<11?'morn':h<16.5&&h>=11?'day':h<20&&h>=16.5?'eve':'night';return pick(L.hi[k]||L.hi.day)},

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-v="1.7.0">
+<html lang="zh-Hant" data-v="1.8.0">
 <head>
 <meta charset="utf-8">
 <title>慢慢島</title>
@@ -23,15 +23,16 @@
 <meta name="apple-mobile-web-app-title" content="慢慢島">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#7cc0ea">
-<link rel="stylesheet" href="ui.css?v=1.7.0">
+<link rel="stylesheet" href="ui.css?v=1.8.0">
 </head>
 <body data-m="title">
 <canvas id="gl" aria-label="慢慢島的畫面"></canvas>
 <div id="tags" aria-hidden="true"></div>
 <div id="joy" hidden><i></i></div>
 <div id="hud">
-  <div id="tl"><button id="clock" aria-label="看時間和天氣"><b id="ck">6:52</b><span id="cd">12/25 五</span><span id="cw">晴</span></button><div id="purse"><i class="ic" data-i="i_coin" data-s="24"></i><b id="mon">0</b></div><button id="party" hidden><i class="ic" data-i="h_boat" data-s="30"></i><span></span></button><div id="tasks"></div></div>
+  <div id="tl"><button id="clock" aria-label="看時間和天氣"><b id="ck">6:52</b><span id="cd">12/25 五</span><span id="cw">晴</span></button><div id="r2"><div id="purse"><i class="ic" data-i="i_coin" data-s="24"></i><b id="mon">0</b></div><button id="tum" aria-label="肚子"><i class="ic" data-i="i_rice" data-s="26"></i><em><u></u></em></button></div><button id="party" hidden><i class="ic" data-i="h_boat" data-s="30"></i><span></span></button><div id="tasks"></div></div>
   <div id="tr"><button data-go="bag"><i class="ic" data-i="i_bag" data-s="38"></i><span>背包</span></button><button data-go="dex"><i class="ic" data-i="i_book" data-s="38"></i><span>圖鑑</span></button><button data-go="folk"><i class="ic" data-i="i_heart" data-s="34"></i><span>居民</span></button><button data-go="deco"><i class="ic" data-i="n_shelf" data-s="38"></i><span>布置</span></button><button data-go="cam"><i class="ic" data-i="i_cam" data-s="36"></i><span>拍照</span></button><button data-go="menu"><i class="ic" data-i="i_leaf" data-s="36"></i><span>選單</span></button></div>
+  <button id="mini" aria-label="打開地圖"><canvas id="minic" width="264" height="202"></canvas><i class="ic" data-i="i_map" data-s="22"></i></button>
   <div id="where"></div>
   <button id="act" hidden><i></i><span></span></button>
   <div id="tip"></div>
@@ -50,6 +51,7 @@
 <div id="sheet" hidden><section><header><h2></h2><nav></nav><button id="shx" aria-label="關閉">×</button></header><div id="shb"></div></section></div>
 <div id="deco" hidden><div id="dsel"><button data-d="flip">翻面</button><button data-d="store">收起來</button></div><div id="dtabs"></div><div id="dlist"></div><button id="dok">完成</button></div>
 <div id="sea" hidden><div><b></b><p aria-live="polite"></p><div class="row" id="seab"></div></div></div>
+<div id="mapv" hidden><div id="mwin"><img id="mimg" alt="" draggable="false"><div id="mpins"></div><b id="mtt">島的地圖</b><button id="mapx" class="mz" aria-label="關閉">×</button><div id="mzs" class="mz"><button id="mzi" aria-label="放大">＋</button><button id="mzo" aria-label="縮小">－</button><button id="mzm">我</button></div></div><div id="mlist"></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="knock" hidden></div>
 <div id="title"><div id="logo"><span>慢</span><span>慢</span><span>島</span></div><p id="sub">不急，慢慢來。</p><div id="tbtn"><button id="go" disabled>小島正在醒來…</button><button id="again" hidden>重新開始</button><button id="movein" hidden>我有搬家碼</button><button id="visit" hidden>去朋友的島</button></div><p id="tnote">有聲音比較好玩</p></div>
@@ -58,41 +60,44 @@
 <div id="pic" hidden><div><img id="picim" alt="剛剛拍的照片"><p id="pictx"></p><div class="row"><button class="btn m" id="picsave">存起來</button><button class="btn" id="picagain">再拍一張</button><button class="btn o" id="picok">好了</button></div></div></div>
 <div id="make" hidden></div>
 <div id="wipe"></div>
-<script src="atlas.js?v=1.7.0"></script>
-<script src="faces.js?v=1.7.0"></script>
-<script src="gl.js?v=1.7.0"></script>
-<script src="world.js?v=1.7.0"></script>
-<script src="data.js?v=1.7.0"></script>
-<script src="snd.js?v=1.7.0"></script>
-<script src="link.js?v=1.7.0"></script>
-<script src="actors.js?v=1.7.0"></script>
-<script src="play.js?v=1.7.0"></script>
-<script src="pals.js?v=1.7.0"></script>
-<script src="rooms.js?v=1.7.0"></script>
-<script src="folk.js?v=1.7.0"></script>
-<script src="garden.js?v=1.7.0"></script>
-<script src="farm.js?v=1.7.0"></script>
-<script src="stall.js?v=1.7.0"></script>
-<script src="pull.js?v=1.7.0"></script>
-<script src="make.js?v=1.7.0"></script>
-<script src="talk1.js?v=1.7.0"></script>
-<script src="talk2.js?v=1.7.0"></script>
-<script src="talk3.js?v=1.7.0"></script>
-<script src="talk4.js?v=1.7.0"></script>
-<script src="talk.js?v=1.7.0"></script>
-<script src="ui.js?v=1.7.0"></script>
-<script src="photo.js?v=1.7.0"></script>
-<script src="move.js?v=1.7.0"></script>
-<script src="party.js?v=1.7.0"></script>
-<script src="visit.js?v=1.7.0"></script>
-<script src="gift.js?v=1.7.0"></script>
-<script src="wear.js?v=1.7.0"></script>
-<script src="run.js?v=1.7.0"></script>
-<script src="tailor.js?v=1.7.0"></script>
-<script src="cook.js?v=1.7.0"></script>
-<script src="dine.js?v=1.7.0"></script>
-<script src="table.js?v=1.7.0"></script>
-<script src="goal.js?v=1.7.0"></script>
-<script src="main.js?v=1.7.0"></script>
+<script src="atlas.js?v=1.8.0"></script>
+<script src="faces.js?v=1.8.0"></script>
+<script src="gl.js?v=1.8.0"></script>
+<script src="world.js?v=1.8.0"></script>
+<script src="data.js?v=1.8.0"></script>
+<script src="snd.js?v=1.8.0"></script>
+<script src="link.js?v=1.8.0"></script>
+<script src="actors.js?v=1.8.0"></script>
+<script src="play.js?v=1.8.0"></script>
+<script src="pals.js?v=1.8.0"></script>
+<script src="rooms.js?v=1.8.0"></script>
+<script src="folk.js?v=1.8.0"></script>
+<script src="garden.js?v=1.8.0"></script>
+<script src="farm.js?v=1.8.0"></script>
+<script src="stall.js?v=1.8.0"></script>
+<script src="pull.js?v=1.8.0"></script>
+<script src="make.js?v=1.8.0"></script>
+<script src="talk1.js?v=1.8.0"></script>
+<script src="talk2.js?v=1.8.0"></script>
+<script src="talk3.js?v=1.8.0"></script>
+<script src="talk4.js?v=1.8.0"></script>
+<script src="talk.js?v=1.8.0"></script>
+<script src="ui.js?v=1.8.0"></script>
+<script src="photo.js?v=1.8.0"></script>
+<script src="move.js?v=1.8.0"></script>
+<script src="party.js?v=1.8.0"></script>
+<script src="visit.js?v=1.8.0"></script>
+<script src="gift.js?v=1.8.0"></script>
+<script src="wear.js?v=1.8.0"></script>
+<script src="run.js?v=1.8.0"></script>
+<script src="tailor.js?v=1.8.0"></script>
+<script src="cook.js?v=1.8.0"></script>
+<script src="dine.js?v=1.8.0"></script>
+<script src="table.js?v=1.8.0"></script>
+<script src="goal.js?v=1.8.0"></script>
+<script src="pets.js?v=1.8.0"></script>
+<script src="map.js?v=1.8.0"></script>
+<script src="tum.js?v=1.8.0"></script>
+<script src="main.js?v=1.8.0"></script>
 </body>
 </html>
