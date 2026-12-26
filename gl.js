@@ -99,7 +99,7 @@ ${ROLL}uniform float uT;out vec3 vU;out vec4 vC;out vec4 vE;out float vF;
 // i0 x,y,z,mode  i1 w,h,ax,ay  i2 uv  i3 layer,sway,phase,rot  i4 sx,sy,walk,legs  i5 tint,alpha  i6 flash,hue,lit,skew
 vec2 shape(out vec2 s){vec2 t=q;s=vec2((t.x-i1.z)*i1.x,(t.y-i1.w)*i1.y);
  if(i4.z!=0.){float g=fract(i4.w),am=i4.w<1.?.075:floor(i4.w)*.01,side=t.x<.5?-1.:1.,l=1.-smoothstep(0.,g,t.y);float w=sin(i4.z);
-  if(i4.z>0.)s.y+=l*max(0.,side*w)*i1.y*am;else{float w2=sin(i4.z);s.x+=l*(t.x-.5)*w2*.0;}}
+  if(i4.z>0.){s.y+=l*max(0.,side*w)*i1.y*am;if(i4.w>=1.){float e=smoothstep(.3,.5,abs(t.x-.5))*smoothstep(.15,.42,t.y)*(1.-smoothstep(.55,.88,t.y))*max(0.,-side*w)*i1.y;s.y+=e*.085;s.x-=side*e*.05;}}else{float w2=sin(i4.z);s.x+=l*(t.x-.5)*w2*.0;}}
  s*=i4.xy;float h=max(s.y,0.);s.x+=i6.w*h;
  float w=sin(uT*1.35+i3.z)+.45*sin(uT*2.9+i3.z*1.7);s.x+=w*i3.y*h*h/max(i1.y,.1);
  float c=cos(i3.w),n=sin(i3.w);s=vec2(s.x*c-s.y*n,s.x*n+s.y*c);return t;}

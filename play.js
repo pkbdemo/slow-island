@@ -48,8 +48,6 @@ const Day={roll(){const k=Clock.key();if(S.day.key==k||Party.away)return false;c
     this.digs=d.digs.map((s,i)=>({x:s[1],y:s[2],id:s[0],tag:'d'+i})).filter(s=>!d.picked[s.tag]);for(const q of S.day.lost||[])if(!d.picked[q.tag])Drops.add(q.id,q.x,q.y,{tag:q.tag,shine:1,lost:q.q})}};
 /* ---------- 今天的小事（集點卡） ---------- */
 const TASKS={fish:{t:'釣 2 條魚',n:2},bug:{t:'抓 2 隻蟲',n:2},shell:{t:'撿 3 個貝殼',n:3},fruit:{t:'摘 3 顆水果',n:3},talk:{t:'跟 3 個居民聊天',n:3},gift:{t:'送 1 份禮物',n:1},weed:{t:'拔 4 株雜草',n:4},sell:{t:'賣東西給吉桑',n:1},donate:{t:'捐 1 樣東西給生態館',n:1},dig:{t:'挖出 1 個古物',n:1},deco:{t:'擺 1 件家具',n:1},rock:{t:'敲 1 顆石頭',n:1},eat:{t:'吃 1 樣東西',n:1},sit:{t:'找張椅子坐一下',n:1}};
-const Tasks={make(r,first){const L=first?['talk','fish','shell']:[];const k=Object.keys(TASKS).filter(i=>!TASKS[i].if||TASKS[i].if());while(L.length<3){const i=pick(k,r);if(!L.includes(i))L.push(i)}S.day.tasks=L.map(i=>({i,c:0}))},
-  hit(i,n=1){const m=Me();for(const t of m.day.tasks||[]){if(t.i!=i||t.done)continue;t.c+=n;if(t.c>=TASKS[i].n){t.done=1;m.stamps++;UI.toast(`集到 1 點：${TASKS[i].t}`,'i_star');Snd.fx('stamp');Fx.spark(P.x,P.y,1.6,7);if(m.stamps>=9){m.stamps-=9;m.cards++;const g=pick(Object.keys(FURN).filter(x=>!FURN[x].fest));m.store[g]=(m.store[g]||0)+1;setTimeout(()=>{UI.toast(`集點卡滿了！換到「${FURN[g].n}」，放進家裡的收納櫃了`,'i_gift',4200);Snd.fx('fan')},1400)}}UI.tasks();Save.soon()}}};
 /* ---------- 樹 ---------- */
 const Tree={fruit(o){const d=TREES[o.t];if(!d.fruit||!FMON[d.fruit].includes(Clock.m))return 0;const p=S.trees[o.id];if(p){const a=(new Date(Clock.key())-new Date(p))/864e5;if(a<2)return 0}return 3},
   shake(o){o.shk=.7;Snd.fx('rustle');const d=TREES[o.t],n=this.fruit(o);Fx.leaves(o.x,o.y,o.H*.62,9,o.t=='cherry'?'dot':'i_leaf',o.t=='cherry'?[1,.75,.82]:o.t=='cypress'?[1,.62,.35]:undefined);
@@ -143,7 +141,7 @@ const Act={cur:null,find(){if(!Mode.is('walk'))return null;if(GL.V.ind)return Ro
       else if(o.k=='port'&&q<1.7)ad(q,.8,{icon:'h_boat',label:'港口',o,z:2.75,go:()=>Party.sheet()});
       else if(o.k=='well'&&q<1.6)ad(q,.2,{icon:'i_coin',label:'許願',o,z:2.1,go:()=>wish(o)})}
     Garden.act(ad);for(const o of FL){if(o.cutd)continue;const q=hyp(o.x-P.x,o.y-P.y);if(q<.95)ad(q,-.35,{icon:'m_bouquet',label:'摘花',o,z:o.H+.1,go:()=>{P.lookAt(o);P.sq=.18;o.cutd=1;S.day.picked['p'+o.id]=1;Snd.fx('pluck');Fx.leaves(o.x,o.y,.6,4);Bag.add('bouquet');UI.got('bouquet',1);Save.soon()}})}
-    if(!L.length)return null;L.sort((a,b)=>a.s-b.s);return L[0]},
+    if(!L.length)return null;const G=Goal.pos&&Goal.pos.o,G2=Goal.to;for(const q of L)if(q.o&&(q.o===G2||q.o===G))q.s-=q.o===G2?4:2;L.sort((a,b)=>a.s-b.s);return L[0]},
   step(){const a=this.find();if((a&&a.o)!==(this.cur&&this.cur.o)||(a&&a.label)!==(this.cur&&this.cur.label)){this.cur=a;UI.act(a)}else if(a)this.cur=a},
   go(){if(Mode.is('fish')){Rod.tap();return}if(Mode.is('sit')){stand();return}if(!Mode.is('walk')||!this.cur)return;P.stop();Snd.fx('tick');this.cur.go()},
   draw(){const a=this.cur;if(!a||!Mode.is('walk')||!a.o||P.path)return;GL.part({f:fr('i_leaf'),x:a.o.x,y:a.o.y+.02,z:a.z+.1+Math.abs(Math.sin(T*3.4))*.13,h:.30,rot:-2.3,ay:.5,ax:.5,lit:.7})}};
@@ -152,7 +150,7 @@ function pickDrop(d){const I=IT[d.id];if(d.coin){Drops.del(d);coin(d.coin);UI.to
   if(I.k=='furn'){P.lookAt(d);Drops.del(d);S.store[d.id]=(S.store[d.id]||0)+1;Snd.fx('get');UI.toast(`撿到「${I.n}」，放進收納櫃了`,I.f,2800);Save.soon();return}
   if(!Bag.room(d.id)){UI.toast('背包滿了','i_bag');Snd.fx('no');return}P.lookAt(d);P.sq=.2;Drops.del(d);if(d.tag)S.day.picked[d.tag]=1;Snd.fx(d.id=='weed'?'pluck':'pop');
   if(d.lost){const r=Res.by[d.lost];Bag.add(d.id);UI.toast(`找到了，拿去還給${r.R.n}`,I.f);S.day.q[d.lost]&&(S.day.q[d.lost].got=1);Save.soon();return}
-  if(I.k=='shell'){const n=!S.dex[d.id];const e=S.dex[d.id]=S.dex[d.id]||{n:0,t:Date.now()};e.n++;S.tot.shell++;Tasks.hit('shell');if(n){Get.show2(d.id);Bag.add(d.id);return}}if(I.k=='fruit'){S.tot.fruit++;Tasks.hit('fruit')}if(d.id=='weed')Tasks.hit('weed');if(d.id=='wood'&&!S.flags.make){S.flags.make=1;setTimeout(()=>UI.toast('木頭可以做東西：打開背包，選「動手做」','i_wood',4200),900)}
+  if(I.k=='shell'){const n=!S.dex[d.id];const e=S.dex[d.id]=S.dex[d.id]||{n:0,t:Date.now()};e.n++;S.tot.shell++;Tasks.hit('shell');if(n){Get.show2(d.id);Bag.add(d.id);return}}if(I.k=='fruit'){S.tot.fruit++;Tasks.hit('fruit')}if(d.id=='weed')Tasks.hit('weed');if(d.id=='wood')Tasks.hit('wood');if(d.id=='wood'&&!S.flags.make){S.flags.make=1;setTimeout(()=>UI.toast('木頭可以做東西：打開背包，選「動手做」','i_wood',4200),900)}
   Bag.add(d.id);UI.got(d.id,1);Save.soon()}
 Get.show2=id=>{const I=IT[id];UI.toast(`第一次撿到${I.n}，已記進圖鑑`,I.f,2600);Snd.fx('get');Fx.spark(P.x,P.y,1.7,7)};
 function dig(s){P.lookAt(s);Mode.set('busy');P.sq=.2;Snd.fx('dig');Fx.puff(s.x,s.y,7,[.62,.46,.32]);setTimeout(()=>{Snd.fx('dig');P.sq=.2;Fx.puff(s.x,s.y,9,[.62,.46,.32])},300);setTimeout(()=>{S.day.picked[s.tag]=1;Day.digs.splice(Day.digs.indexOf(s),1);Get.show(s.id)},720)}
